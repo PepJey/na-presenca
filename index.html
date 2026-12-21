@@ -901,9 +901,9 @@ function showEntry(boot) {
   $('setupCard').classList.toggle('hidden', !boot.needsPastorSetup);
   $('entryChoice').classList.toggle('hidden', !choice);
   $('membersCard').classList.add('hidden');
-  // Com convite válido, direto na entrada do jovem como hoje (login do Pastor abaixo).
+  // Com convite válido, só a entrada do jovem — login do Pastor não aparece.
   // Sem convite, o login do Pastor só abre pelo botão Autoridade.
-  $('pastorCard').classList.toggle('hidden', !!boot.needsPastorSetup || choice);
+  $('pastorCard').classList.toggle('hidden', !!boot.needsPastorSetup || choice || !!hasInvite);
   $('pastorBack').classList.toggle('hidden', !choice);
   $('inviteCard').classList.toggle('hidden', !hasInvite || !!boot.needsPastorSetup);
   if (hasInvite) {
