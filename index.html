@@ -44,6 +44,9 @@ input,select{width:100%;padding:13px;border-radius:13px;border:1px solid var(--b
 .secondary{width:100%;border:1px solid var(--accent);border-radius:15px;padding:13px;
   background:transparent;color:var(--accent);font-weight:900;cursor:pointer;margin-top:9px;font:inherit}
 .note{font-size:12px;color:var(--muted);line-height:1.55;text-align:center;margin-top:13px}
+.entrychoice{display:grid;gap:12px;margin-top:6px}
+.bigchoice{padding:20px 15px;font-size:19px;margin-top:0}
+.bigchoice small{display:block;font-size:13px;font-weight:700;opacity:.85;margin-top:4px}
 .logo{width:62px;height:62px;border-radius:20px;background:var(--accent);color:var(--accent-ink);
   display:flex;align-items:center;justify-content:center;margin:8px auto 4px;box-shadow:0 0 0 3px rgba(229,57,53,.9)}
 .logo svg{width:36px;height:36px}
@@ -386,8 +389,27 @@ input,select{width:100%;padding:13px;border-radius:13px;border:1px solid var(--b
       Você não precisa baixar Google Sheets nem abrir planilha nenhuma.</div>
     </div>
 
+    <div class="panel hidden" id="entryChoice">
+      <h2 style="text-align:center">Quem está entrando?</h2>
+      <div class="sub">Toque na sua opção.</div>
+      <div class="entrychoice">
+        <button class="main bigchoice" id="membersBtn">Membros
+          <small>jovens das tribos e projetos</small></button>
+        <button class="secondary bigchoice" id="authorityBtn">Autoridade
+          <small>Pastor</small></button>
+      </div>
+    </div>
+
+    <div class="panel hidden" id="membersCard">
+      <h2 style="text-align:center">Bem-vindo(a), membro!</h2>
+      <div class="sub">O jovem entra pelo <b>link de convite da tribo</b> que o Pastor ou o cabeça de tribo manda no WhatsApp — só com o nome, sem senha.</div>
+      <div class="note">Já salvou o Na Presença na tela inicial? É só abrir pelo ícone do app, sem precisar do link de novo.<br>
+      Ainda não tem o link? Peça ao Pastor ou ao cabeça da sua tribo.</div>
+      <button class="secondary" data-entry-back>Voltar</button>
+    </div>
+
     <div class="panel hidden" id="pastorCard">
-      <h2 style="text-align:center">Entrada do Pastor</h2>
+      <h2 style="text-align:center">Seja bem-vindo, Pastor</h2>
       <div class="sub">Só nome e senha. Sem complicação.</div>
       <label>Nome</label>
       <input id="pastorName" placeholder="Nome do Pastor" autocomplete="username">
@@ -395,6 +417,7 @@ input,select{width:100%;padding:13px;border-radius:13px;border:1px solid var(--b
       <div class="passrow"><input id="pastorPass" type="password" placeholder="Sua senha" autocomplete="current-password">
       <button class="show" data-show="pastorPass">Ver</button></div>
       <button class="main" id="pastorBtn">Entrar</button>
+      <button class="secondary hidden" data-entry-back id="pastorBack">Voltar</button>
       <div class="note">Veio pelo link de convite da tribo? É só abrir o link que o Pastor mandou no WhatsApp.</div>
     </div>
   </div>
@@ -863,14 +886,37 @@ document.querySelectorAll('[data-show]').forEach(function (b) {
 function showEntry(boot) {
   $('screen-entry').classList.remove('hidden');
   $('screen-app').classList.add('hidden');
-  $('setupCard').classList.toggle('hidden', !boot.needsPastorSetup);
-  $('pastorCard').classList.toggle('hidden', !!boot.needsPastorSetup);
   var hasInvite = boot.invite && boot.invite.valid;
+  var choice = !boot.needsPastorSetup && !hasInvite;
+  $('setupCard').classList.toggle('hidden', !boot.needsPastorSetup);
+  $('entryChoice').classList.toggle('hidden', !choice);
+  $('membersCard').classList.add('hidden');
+  // Com convite válido, direto na entrada do jovem como hoje (login do Pastor abaixo).
+  // Sem convite, o login do Pastor só abre pelo botão Autoridade.
+  $('pastorCard').classList.toggle('hidden', !!boot.needsPastorSetup || choice);
+  $('pastorBack').classList.toggle('hidden', !choice);
   $('inviteCard').classList.toggle('hidden', !hasInvite || !!boot.needsPastorSetup);
   if (hasInvite) {
     $('inviteSub').textContent = 'Você foi convidado(a) para a ' + boot.invite.triboNome + '.';
   }
 }
+
+$('membersBtn').onclick = function () {
+  $('entryChoice').classList.add('hidden');
+  $('membersCard').classList.remove('hidden');
+};
+$('authorityBtn').onclick = function () {
+  $('entryChoice').classList.add('hidden');
+  $('pastorCard').classList.remove('hidden');
+  $('pastorName').focus();
+};
+document.querySelectorAll('[data-entry-back]').forEach(function (b) {
+  b.onclick = function () {
+    $('membersCard').classList.add('hidden');
+    $('pastorCard').classList.add('hidden');
+    $('entryChoice').classList.remove('hidden');
+  };
+});
 
 function enterApp(state) {
   S = state;
