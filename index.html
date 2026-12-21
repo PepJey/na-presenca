@@ -113,12 +113,13 @@ input,select{width:100%;padding:13px;border-radius:13px;border:1px solid var(--b
   border-radius:999px;padding:8px 12px;font-weight:800;font-size:12px;cursor:pointer;font:inherit}
 .chip.mainchip{background:var(--accent);color:var(--accent-ink)}
 /* Itens */
-.item{display:flex;gap:8px;align-items:center;padding:8px 2px;
-  border-bottom:1px solid var(--border);border-radius:11px;
+.item{display:grid;grid-template-columns:34px minmax(0,1fr) auto;gap:9px;align-items:center;
+  padding:8px 2px;border-bottom:1px solid var(--border);border-radius:11px;
   user-select:none;-webkit-user-select:none}
 .item .icon{width:34px;height:34px;border-radius:10px}
 .item .icon svg{width:20px;height:20px}
-.item .title{font-size:13.5px;line-height:1.25}
+.item .meta{min-width:0}
+.item .title{font-size:13.5px;line-height:1.25;overflow-wrap:break-word}
 .item .detail{font-size:11.5px}
 .item:last-child{border-bottom:0}
 .actions{display:flex;flex-direction:column;gap:1px;align-items:flex-end;flex:0 0 auto}
@@ -224,8 +225,8 @@ input,select{width:100%;padding:13px;border-radius:13px;border:1px solid var(--b
 .topcard .tmeta{color:var(--muted);font-size:13px;line-height:1.55;margin-top:2px}
 .rallycta{width:100%;margin-top:8px;border:0;border-radius:12px;padding:10px;
   background:var(--accent);color:var(--accent-ink);font-weight:900;cursor:pointer;font:inherit}
-.guestrow{display:flex;gap:6px;margin:0 0 8px 42px}
-.guestrow input{flex:1;min-width:0;padding:8px 10px;font-size:14px;border-radius:10px}
+.guestrow{display:flex;gap:6px;margin:0 2px 10px}
+.guestrow input{flex:1;min-width:0;width:auto;padding:9px 10px;font-size:14px;border-radius:10px}
 .guestbtn{border:1px solid var(--accent);background:transparent;color:var(--accent);
   border-radius:10px;padding:0 11px;font-weight:900;cursor:pointer;font:inherit;white-space:nowrap;font-size:12.5px}
 .itemwrap{border-bottom:1px solid var(--border)}
@@ -1090,7 +1091,7 @@ function renderWeek() {
         : it.visibilidade === 'projeto' ? '<span class="tag">Só projeto ' + esc(it.grupoNome) + '</span>' : '') +
       ((it.categoriasNomes && it.categoriasNomes.length)
         ? '<span class="tag">Só ' + esc(it.categoriasNomes.join(' · ')) + '</span>' : '') +
-      '</div><div class="actions">' +
+      '</div></div><div class="actions">' +
       (isPastor() ? '' :
         '<button class="presence' + (done ? ' on' : '') + '" data-presence="' + x.src + ':' + esc(it.id) + '">' +
         (done ? '✓ Presente' : 'Marcar') + '</button>') +
