@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <rect width="512" height="512" rx="112" fill="#a86e14"/>
+  <!-- ovelhinha -->
+  <g fill="none" stroke="#fff8ec" stroke-width="26" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M150 330a62 62 0 0 1-16-122A78 78 0 0 1 212 150a82 82 0 0 1 152 27 66 66 0 0 1 8 130"/>
+    <circle cx="356" cy="282" r="48"/>
+    <path d="M178 330v72M286 330v72"/>
+  </g>
+  <circle cx="368" cy="272" r="9" fill="#fff8ec"/>
+  <!-- cruz -->
+  <g stroke="#fff8ec" stroke-width="30" stroke-linecap="round">
+    <path d="M112 92v104M72 132h80"/>
+  </g>
+</svg>

@@ -1,0 +1,1563 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#a86e14">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Na Presença">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/svg+xml" href="icon.svg">
+<link rel="apple-touch-icon" href="icon.svg">
+<title>Na Presença</title>
+<style>
+:root{
+  --bg:#faf6ee; --surface:#fffdf8; --surface2:#f3ead9; --ink:#2c2115; --muted:#7a6a55;
+  --accent:#a86e14; --accent-ink:#fff8ec; --border:#e4d7bf; --danger:#b3261e;
+  --danger-bg:rgba(179,38,30,.09); --shadow:0 10px 30px rgba(90,64,20,.13);
+}
+@media (prefers-color-scheme:dark){
+  :root{--bg:#171310;--surface:#221c16;--surface2:#2c241b;--ink:#f3ead9;--muted:#b8a88f;
+    --accent:#e0a83e;--accent-ink:#241a08;--border:#3d3222;--danger:#ff8a80;
+    --danger-bg:rgba(255,138,128,.12);--shadow:0 10px 30px rgba(0,0,0,.45)}
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:var(--bg);color:var(--ink);
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif}
+.app{max-width:560px;margin:0 auto;padding:18px 14px 40px}
+.kicker{font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--accent);
+  font-weight:800;text-align:center}
+h1{font-size:32px;margin:5px 0 2px;text-align:center;letter-spacing:-.02em}
+.sub{color:var(--muted);font-size:13px;line-height:1.5;text-align:center}
+.panel{border:1px solid var(--border);background:var(--surface);border-radius:20px;
+  padding:15px;box-shadow:var(--shadow);margin-top:13px}
+h2{font-size:17px;margin:0}
+.head{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.count{font-size:12px;color:var(--muted);white-space:nowrap}
+label{display:block;font-size:12px;font-weight:800;margin:13px 0 6px}
+input,select{width:100%;padding:13px;border-radius:13px;border:1px solid var(--border);
+  background:var(--surface2);color:var(--ink);font:inherit;font-size:16px}
+.main{width:100%;border:0;border-radius:15px;padding:15px;background:var(--accent);
+  color:var(--accent-ink);font-weight:900;font-size:16px;cursor:pointer;margin-top:15px}
+.secondary{width:100%;border:1px solid var(--accent);border-radius:15px;padding:13px;
+  background:transparent;color:var(--accent);font-weight:900;cursor:pointer;margin-top:9px;font:inherit}
+.note{font-size:12px;color:var(--muted);line-height:1.55;text-align:center;margin-top:13px}
+.logo{width:62px;height:62px;border-radius:20px;background:var(--accent);color:var(--accent-ink);
+  display:flex;align-items:center;justify-content:center;margin:8px auto 4px}
+.logo svg{width:36px;height:36px}
+.passrow{display:flex;gap:8px}.passrow input{flex:1;min-width:0}
+.show{border:1px solid var(--border);background:transparent;color:var(--accent);
+  border-radius:13px;padding:0 14px;font-weight:900;cursor:pointer}
+.flow{display:grid;gap:9px;margin-top:14px;text-align:left}
+.flowrow{display:flex;gap:11px;align-items:flex-start;border:1px solid var(--border);
+  border-radius:15px;padding:12px;background:var(--surface2)}
+.num{width:28px;height:28px;border-radius:50%;background:var(--accent);color:var(--accent-ink);
+  display:flex;align-items:center;justify-content:center;font-weight:900;flex:0 0 auto}
+.flowrow b{font-size:13px}.flowrow small{display:block;color:var(--muted);font-size:12px;line-height:1.45}
+.hidden{display:none!important}
+/* Tribo minimizada */
+.tribehead{width:100%;display:flex;align-items:center;gap:11px;background:transparent;border:0;
+  color:var(--ink);padding:2px;cursor:pointer;font:inherit;text-align:left}
+.icon{width:44px;height:44px;border-radius:14px;background:var(--surface2);color:var(--accent);
+  display:flex;align-items:center;justify-content:center;flex:0 0 auto}
+.icon svg{width:27px;height:27px}
+.meta{flex:1;min-width:0}.title{font-weight:800;font-size:14px}
+.detail{font-size:12px;color:var(--muted);line-height:1.45}
+.tribehead .title{font-size:17px;font-weight:900}
+.chev{width:30px;height:30px;border-radius:50%;border:1px solid var(--border);display:flex;
+  align-items:center;justify-content:center;color:var(--accent);font-weight:900;
+  transition:transform .2s;flex:0 0 auto}
+.chev.open{transform:rotate(180deg)}
+.tribebody{display:none;margin-top:13px;border-top:1px solid var(--border);padding-top:13px}
+.tribebody.open{display:block}
+.tribes{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 12px}
+.tribe{border:1px solid var(--border);background:var(--surface2);color:var(--ink);
+  border-radius:999px;padding:9px 13px;font-weight:900;cursor:pointer;font:inherit;
+  user-select:none;-webkit-user-select:none}
+.tribe.sel{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+.members{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.member{display:flex;align-items:center;gap:9px;border:1px solid var(--border);border-radius:15px;
+  padding:10px;background:var(--surface2);user-select:none;-webkit-user-select:none;cursor:pointer}
+.avatar{width:34px;height:34px;border-radius:50%;background:var(--accent);color:var(--accent-ink);
+  display:flex;align-items:center;justify-content:center;font-weight:900;flex:0 0 auto}
+.member b{font-size:13px}.member small{display:block;color:var(--muted);font-size:11px;line-height:1.35}
+.member.dup{border-color:var(--danger);background:var(--danger-bg)}
+.member.dup .avatar{background:var(--danger);color:#fff}
+.member.dup small{color:var(--danger);font-weight:800}
+.auth{display:inline-block;margin-top:4px;font-size:10px;font-weight:900;color:var(--accent);
+  border:1px solid var(--accent);border-radius:999px;padding:3px 7px;line-height:1.3}
+.pressing{outline:1.5px dashed var(--danger)!important;background:var(--danger-bg)!important}
+.addrow{display:flex;gap:8px;margin-top:12px}.addrow input{flex:1;min-width:0}
+.addbtn{border:0;border-radius:13px;padding:0 15px;background:var(--accent);
+  color:var(--accent-ink);font-weight:900;cursor:pointer;font:inherit;white-space:nowrap}
+.hint{text-align:center;color:var(--muted);font-size:12px;margin:11px 0 0;line-height:1.55}
+/* Semana */
+.week{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;margin:13px 0}
+.day{border:1px solid var(--border);background:var(--surface2);color:var(--ink);
+  border-radius:13px;padding:8px 2px;text-align:center;cursor:pointer;font:inherit}
+.day small{display:block;color:var(--muted);font-size:10px;text-transform:uppercase}
+.day b{display:block;font-size:16px}
+.day.sel{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+.day.sel small{color:var(--accent-ink)}
+.day.today{outline:2px solid var(--accent);outline-offset:-2px}
+.chips{display:flex;gap:7px;flex-wrap:wrap;margin-top:11px}
+.chip{border:1px solid var(--accent);background:transparent;color:var(--accent);
+  border-radius:999px;padding:8px 12px;font-weight:800;font-size:12px;cursor:pointer;font:inherit}
+.chip.mainchip{background:var(--accent);color:var(--accent-ink)}
+/* Itens */
+.item{display:flex;gap:10px;align-items:center;padding:12px 6px;
+  border-bottom:1px solid var(--border);border-radius:11px;
+  user-select:none;-webkit-user-select:none}
+.item:last-child{border-bottom:0}
+.actions{display:flex;flex-direction:column;gap:6px;align-items:flex-end}
+.presence{border:1px solid var(--accent);background:transparent;color:var(--accent);
+  border-radius:999px;padding:8px 11px;font-weight:800;font-size:12px;cursor:pointer;
+  white-space:nowrap;font:inherit}
+.presence.on{background:var(--accent);color:var(--accent-ink)}
+.archivebtn{border:0;background:transparent;color:var(--muted);font-size:11px;
+  font-weight:800;cursor:pointer;padding:2px;font:inherit}
+.tag{display:inline-block;margin-top:4px;font-size:10px;font-weight:900;letter-spacing:.04em;
+  text-transform:uppercase;color:var(--accent);border:1px solid var(--border);
+  padding:3px 7px;border-radius:999px}
+.addbig{width:100%;margin-top:14px;border:0;border-radius:16px;padding:15px;
+  background:var(--accent);color:var(--accent-ink);font-size:16px;font-weight:900;cursor:pointer}
+.sheet{display:none;margin-top:12px;border:1px dashed var(--accent);border-radius:18px;
+  padding:13px;background:var(--surface2)}
+.sheet.open{display:block}
+.choices{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin-top:10px}
+.choice{border:1px solid var(--border);background:var(--surface);color:var(--ink);
+  border-radius:17px;padding:13px 6px;cursor:pointer;text-align:center;font:inherit}
+.choice .icon{margin:0 auto 8px}.choice b{display:block;font-size:12px;line-height:1.3}
+.choice small{color:var(--muted);font-size:10px}
+.choice.sel{outline:2px solid var(--accent)}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+.checkrow{display:flex;gap:9px;align-items:center;margin-top:13px;font-size:13px;font-weight:700}
+.checkrow input{width:20px;height:20px;accent-color:var(--accent)}
+/* Fotos */
+.gallery{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:11px}
+.ph{aspect-ratio:1;border-radius:15px;border:1px dashed var(--border);background:var(--surface2);
+  color:var(--muted);display:flex;align-items:center;justify-content:center;font-size:11px;
+  text-align:center;padding:8px;overflow:hidden;user-select:none;-webkit-user-select:none}
+.ph img{width:100%;height:100%;object-fit:cover;border-radius:14px}
+/* Pastor */
+.linkbox{display:flex;gap:8px;align-items:center;border:1.5px dashed var(--accent);
+  background:var(--surface2);border-radius:15px;padding:12px;margin-top:10px}
+.linkbox code{flex:1;min-width:0;overflow-wrap:anywhere;font-size:12px;font-weight:800;color:var(--accent)}
+.copy{border:0;border-radius:11px;padding:10px 12px;background:var(--accent);
+  color:var(--accent-ink);font-weight:900;cursor:pointer;white-space:nowrap;font:inherit}
+.whats{display:block;text-align:center;text-decoration:none;width:100%;border-radius:14px;
+  padding:13px;background:#1faa55;color:#fff;font-weight:900;margin-top:10px}
+.logrow{padding:9px 0;border-bottom:1px solid var(--border);font-size:13px;line-height:1.45}
+.logrow:last-child{border-bottom:0}
+.when{color:var(--muted);font-size:11px}
+.person{border:1px solid var(--border);border-radius:15px;padding:11px;background:var(--surface2);margin-top:8px}
+.person b{font-size:14px}
+.locked{margin-top:12px;border:1px dashed var(--border);border-radius:15px;padding:12px;
+  background:var(--surface2);font-size:13px;line-height:1.5}
+.archrow{display:flex;justify-content:space-between;align-items:center;gap:10px;
+  padding:9px 0;border-bottom:1px solid var(--border);font-size:13px}
+.restore{border:1px solid var(--accent);background:transparent;color:var(--accent);
+  border-radius:999px;padding:6px 11px;font-weight:800;cursor:pointer;font:inherit}
+/* Modal, toast, loading */
+.overlay{display:none;position:fixed;inset:0;background:rgba(20,14,6,.5);z-index:50;
+  align-items:center;justify-content:center;padding:18px}
+.overlay.open{display:flex}
+.modal{background:var(--surface);color:var(--ink);border-radius:22px;padding:20px;
+  max-width:400px;width:100%;text-align:center;box-shadow:var(--shadow)}
+.modal h3{margin:0 0 8px;font-size:20px}
+.modal p{color:var(--muted);line-height:1.55;font-size:14px}
+.modal .name{font-weight:900;color:var(--ink)}
+.keep{width:100%;border:0;border-radius:14px;padding:14px;background:var(--accent);
+  color:var(--accent-ink);font-weight:900;cursor:pointer;font:inherit;font-size:15px}
+.archbtn{width:100%;border:1px solid var(--accent);border-radius:14px;padding:13px;
+  background:transparent;color:var(--accent);font-weight:900;cursor:pointer;margin-top:9px;font:inherit}
+.remove{width:100%;border:1px solid var(--danger);border-radius:14px;padding:13px;
+  background:transparent;color:var(--danger);font-weight:900;cursor:pointer;margin-top:9px;font:inherit}
+.warn{border:1.5px solid var(--danger);background:var(--danger-bg);border-radius:16px;
+  padding:13px;margin-top:13px;text-align:left}
+.warn b{color:var(--danger)}.warn p{margin:5px 0 11px;font-size:13px;line-height:1.5;color:var(--ink)}
+.warn .actions2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.warn button{border-radius:12px;padding:11px 8px;font-weight:900;cursor:pointer;font:inherit}
+.same{border:0;background:var(--danger);color:#fff}
+.other{border:1px solid var(--accent);background:transparent;color:var(--accent)}
+.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:22px;z-index:60;
+  background:var(--ink);color:var(--bg);border-radius:999px;padding:12px 18px;
+  font-weight:800;font-size:13px;max-width:92vw;text-align:center;display:none;
+  box-shadow:var(--shadow);line-height:1.4}
+.toast.show{display:block}
+.loading{position:fixed;inset:0;background:rgba(20,14,6,.35);z-index:70;display:none;
+  align-items:center;justify-content:center}
+.loading.open{display:flex}
+.spin{width:46px;height:46px;border-radius:50%;border:5px solid var(--surface2);
+  border-top-color:var(--accent);animation:sp 0.8s linear infinite}
+@keyframes sp{to{transform:rotate(360deg)}}
+.topbar{display:flex;justify-content:space-between;align-items:center;margin-top:4px}
+.who{font-size:12px;color:var(--muted);font-weight:700}
+.cat{display:inline-block;margin:4px 4px 0 0;font-size:10px;font-weight:900;color:var(--accent-ink);
+  background:var(--accent);border-radius:999px;padding:3px 7px;line-height:1.3}
+.rankrow{display:flex;align-items:center;gap:11px;padding:11px 6px;border-bottom:1px solid var(--border)}
+.rankrow:last-child{border-bottom:0}
+.pos{width:36px;height:36px;border-radius:50%;background:var(--surface2);color:var(--accent);
+  display:flex;align-items:center;justify-content:center;font-weight:900;flex:0 0 auto}
+.pos.first{background:var(--accent);color:var(--accent-ink)}
+.pts{font-weight:900;font-size:16px;white-space:nowrap}
+.rallybtns{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.rallybtns button{border:1px solid var(--accent);background:transparent;color:var(--accent);
+  border-radius:999px;padding:7px 11px;font-weight:900;cursor:pointer;font:inherit;font-size:12px}
+.catchecks{display:grid;grid-template-columns:1fr 1fr;gap:4px 10px;margin-top:6px}
+.catchecks label{display:flex;gap:8px;align-items:center;margin:6px 0;font-size:13px}
+.catchecks input{width:20px;height:20px;accent-color:var(--accent)}
+.logout{border:1px solid var(--border);background:transparent;color:var(--muted);
+  border-radius:999px;padding:7px 12px;font-weight:800;cursor:pointer;font:inherit;font-size:12px}
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="kicker">Minha semana com Deus</div>
+  <h1>Na Presença</h1>
+
+  <!-- ======= ENTRADA ======= -->
+  <div id="screen-entry">
+    <div class="logo" id="logoIcon"></div>
+    <div class="sub">Reuniões da igreja, leitura da Bíblia e a tabela do líder espiritual — de segunda a domingo.</div>
+
+    <div class="panel hidden" id="setupCard">
+      <h2 style="text-align:center">Primeira vez por aqui</h2>
+      <div class="sub">Crie o login do Pastor. Depois ele manda o link de convite para as pessoas.</div>
+      <label>Nome do Pastor</label>
+      <input id="setupName" placeholder="Ex.: Pastor João" autocomplete="username">
+      <label>Senha</label>
+      <div class="passrow"><input id="setupPass" type="password" placeholder="Crie uma senha" autocomplete="new-password">
+      <button class="show" data-show="setupPass">Ver</button></div>
+      <button class="main" id="setupBtn">Criar login do Pastor</button>
+      <div class="note">Guarde bem essa senha. O e-mail de recuperação fica só com o organizador.</div>
+    </div>
+
+    <div class="panel hidden" id="inviteCard">
+      <h2 style="text-align:center">Baixar o Na Presença</h2>
+      <div class="sub" id="inviteSub"></div>
+      <div class="flow">
+        <div class="flowrow"><span class="num">1</span><span><b>Adicionar à tela inicial</b>
+          <small>Toque no menu do navegador e em “Adicionar à tela inicial”. Vira um ícone no celular, igual aplicativo baixado.</small></span></div>
+        <div class="flowrow"><span class="num">2</span><span><b>Colocar o seu nome</b>
+          <small>Só o nome. Você já entra na tribo certa pelo link.</small></span></div>
+        <div class="flowrow"><span class="num">3</span><span><b>Começar a usar</b>
+          <small>Calendário, leitura, presença e fotos — tudo salvo sozinho.</small></span></div>
+      </div>
+      <label>Seu nome</label>
+      <input id="joinName" placeholder="Ex.: Ana" autocomplete="name">
+      <div id="joinWarn"></div>
+      <button class="main" id="joinBtn">Baixar e entrar</button>
+      <div class="note">Sem e-mail e sem senha: o link do Pastor já é a porta de entrada.<br>
+      Você não precisa baixar Google Sheets nem abrir planilha nenhuma.</div>
+    </div>
+
+    <div class="panel hidden" id="pastorCard">
+      <h2 style="text-align:center">Entrada do Pastor</h2>
+      <div class="sub">Só nome e senha. Sem complicação.</div>
+      <label>Nome</label>
+      <input id="pastorName" placeholder="Nome do Pastor" autocomplete="username">
+      <label>Senha</label>
+      <div class="passrow"><input id="pastorPass" type="password" placeholder="Sua senha" autocomplete="current-password">
+      <button class="show" data-show="pastorPass">Ver</button></div>
+      <button class="main" id="pastorBtn">Entrar</button>
+      <div class="note">Veio pelo link de convite da tribo? É só abrir o link que o Pastor mandou no WhatsApp.</div>
+    </div>
+  </div>
+
+  <!-- ======= APLICATIVO ======= -->
+  <div id="screen-app" class="hidden">
+    <div class="topbar">
+      <span class="who" id="whoLabel"></span>
+      <button class="logout" id="logoutBtn">Sair</button>
+    </div>
+
+    <div class="panel">
+      <button class="tribehead" id="tribeToggle" aria-expanded="false">
+        <span class="icon" id="tribeIcon"></span>
+        <span class="meta"><span class="title">Tribo</span>
+        <span class="detail" id="tribeSummary" style="display:block"></span></span>
+        <span class="chev" id="chev">⌄</span>
+      </button>
+      <div class="tribebody" id="tribeBody">
+        <div class="tribes" id="tribes"></div>
+        <div class="members" id="members"></div>
+        <div class="addrow">
+          <input id="youthName" placeholder="Nome do jovem">
+          <button class="addbtn" id="addYouthBtn">＋ Adicionar</button>
+        </div>
+        <div id="youthWarn"></div>
+        <div id="newTribeBox"></div>
+        <p class="hint" id="tribeHint"></p>
+      </div>
+    </div>
+
+    <div class="panel">
+      <button class="tribehead" id="projectToggle" aria-expanded="false">
+        <span class="icon" id="projectIcon"></span>
+        <span class="meta"><span class="title">Projetos</span>
+        <span class="detail" id="projectSummary" style="display:block"></span></span>
+        <span class="chev" id="projectChev">⌄</span>
+      </button>
+      <div class="tribebody" id="projectBody">
+        <div class="tribes" id="projects"></div>
+        <div class="members" id="projectMembers"></div>
+        <div id="projectActions"></div>
+        <p class="hint" id="projectHint"></p>
+      </div>
+    </div>
+
+    <div class="panel">
+      <div class="head"><h2>Convidados</h2><span class="count">quem você trouxe</span></div>
+      <div class="detail">Trouxe alguém na reunião? Registra aqui: nome e dia. O convidado não precisa ter o app — o Pastor acompanha por aqui.</div>
+      <div class="row2">
+        <div><label>Nome do convidado</label><input id="guestName" placeholder="Ex.: Maria"></div>
+        <div><label>Dia que veio</label><input id="guestDate" type="date"></div>
+      </div>
+      <button class="secondary" id="addGuestBtn">＋ Registrar convidado</button>
+      <div id="guestList"></div>
+    </div>
+
+    <div class="panel">
+      <div class="head"><h2>Rally</h2><span class="count">campeonato das tribos</span></div>
+      <div class="detail">Todo mundo vê o ranking. Só o Pastor lança os pontos.</div>
+      <div id="rallyBox"></div>
+      <div id="rallyHistory"></div>
+    </div>
+
+    <div class="panel">
+      <div class="head"><h2>Pré-definições</h2><span class="count">1 toque e já entra</span></div>
+      <div class="chips">
+        <button class="chip mainchip" data-preset="leader">Tabela do líder espiritual</button>
+        <button class="chip" data-preset="reading">Leitura diária</button>
+        <button class="chip" data-preset="meeting">Reunião da igreja</button>
+        <button class="chip" data-preset="sunday">Culto de domingo</button>
+      </div>
+    </div>
+
+    <div class="panel">
+      <div class="head"><h2>Semana</h2><span class="count">segunda a domingo</span></div>
+      <div class="week" id="week"></div>
+      <h2 id="dayTitle"></h2>
+      <div class="detail" id="dayProgress"></div>
+      <div id="items"></div>
+      <button class="addbig" id="addToggle">＋ Adicionar</button>
+      <div class="sheet" id="addSheet">
+        <b>O que você quer adicionar?</b>
+        <div class="choices">
+          <button class="choice" data-kind="reuniao"><span class="icon" data-icon="people"></span>
+            <b>Reunião da igreja</b><small>bonequinhos reunidos</small></button>
+          <button class="choice" data-kind="leitura"><span class="icon" data-icon="book"></span>
+            <b>Leitura da Bíblia</b><small>livro aberto</small></button>
+          <button class="choice" data-kind="outro"><span class="icon" data-icon="sheep"></span>
+            <b>Outra coisa</b><small>ovelhinha com ＋</small></button>
+        </div>
+        <div id="addForm" class="hidden">
+          <label>Nome</label>
+          <input id="addTitle" placeholder="Ex.: Reunião de jovens">
+          <div class="row2">
+            <div><label>Horário</label><input id="addTime" type="time" value="19:30"></div>
+            <div><label>Repete</label>
+              <select id="addRepeat">
+                <option value="once">Só neste dia</option>
+                <option value="daily">Todos os dias</option>
+                <option value="weekly">1 vez por semana</option>
+                <option value="three">3 vezes por semana</option>
+              </select></div>
+          </div>
+          <label>Quem pode ver?</label>
+          <select id="addVisibility">
+            <option value="pessoal">Só pra mim</option>
+            <option value="todos">Todos (todo mundo vê)</option>
+            <option value="tribo">Só a minha tribo</option>
+            <option value="projeto">Só o meu projeto</option>
+          </select>
+          <div id="addGroupRow" class="hidden">
+            <label id="addGroupLabel">Qual?</label>
+            <select id="addGroup"></select>
+          </div>
+          <div id="addCatsRow" class="hidden">
+            <label>Quem pode ver por categoria? (desmarque para restringir)</label>
+            <div class="catchecks" id="addCats"></div>
+            <div class="detail">Todas marcadas = todo mundo vê. Ex.: reunião de organização, deixe só Linha de frente e Obreiros.</div>
+          </div>
+          <label class="checkrow hidden" id="addToTabelaRow">
+            <input type="checkbox" id="addToTabela"> Colocar na tabela do líder espiritual (para todos)
+          </label>
+          <button class="main" id="addSave">Salvar no calendário</button>
+        </div>
+      </div>
+      <p class="hint">Para remover: <b>segure</b> um compromisso por 1 segundo.</p>
+    </div>
+
+    <div class="panel">
+      <div class="head"><h2>Tabela do líder espiritual</h2></div>
+      <div class="detail">O que o líder deixou para você ter/fazer na semana.</div>
+      <div id="tabelaBox"></div>
+      <div id="archivedBox"></div>
+    </div>
+
+    <div class="panel">
+      <div class="head"><h2>Fotos da reunião</h2>
+        <button class="chip" id="photoBtn">＋ Foto</button></div>
+      <div class="detail" id="photoSub"></div>
+      <input type="file" id="photoInput" accept="image/*" multiple hidden>
+      <div class="gallery" id="gallery"></div>
+      <p class="hint">Segure uma foto para remover.</p>
+    </div>
+
+    <div class="panel hidden" id="pastorPanel">
+      <h2>Área do Pastor</h2>
+      <div class="detail">Link de convite de cada tribo, quem mexeu na tabela e o relatório da semana.</div>
+      <div id="inviteBox"></div>
+      <h2 style="font-size:15px;margin-top:18px">Jovens e categorias</h2>
+      <div class="detail">Marque quem é Jovem firme, Linha de frente, Batizado com o Espírito Santo e Obreiros. Evento restrito por categoria só aparece para quem tem a categoria.</div>
+      <div id="categoryBox"></div>
+      <button class="secondary" id="downloadCsvBtn">Baixar planilha organizada (CSV)</button>
+      <div class="note">A aba “Painel do Pastor” da planilha também fica atualizada para baixar e acompanhar.</div>
+      <h2 style="font-size:15px;margin-top:18px">Convidados (quem trouxe quem)</h2>
+      <div id="guestReportBox"></div>
+      <h2 style="font-size:15px;margin-top:18px">Projetos e membros</h2>
+      <div id="projectReportBox"></div>
+      <h2 style="font-size:15px;margin-top:18px">Quem mexeu na tabela</h2>
+      <div id="logBox"></div>
+      <h2 style="font-size:15px;margin-top:18px">Relatório da semana</h2>
+      <div id="reportBox"></div>
+    </div>
+  </div>
+</div>
+
+<div class="overlay" id="overlay"><div class="modal">
+  <h3 id="modalTitle"></h3>
+  <p class="name" id="modalName"></p>
+  <p id="modalText"></p>
+  <button class="keep" id="modalKeep"></button>
+  <button class="archbtn hidden" id="modalArchive">Arquivar em vez de remover</button>
+  <button class="remove hidden" id="modalRemove"></button>
+</div></div>
+<div class="toast" id="toast"></div>
+<div class="loading" id="loading"><div class="spin"></div></div>
+<script>
+var BACKEND_URL = 'https://script.google.com/macros/s/AKfycbxqE0Gz9xXKr21lAgsszPCXG9654UNGEr7dJ-4zJYwiuuX__1gGnbjK-kgvbeeuAZV5/exec';
+var _qs = new URLSearchParams(location.search);
+var INVITE = { tribo: _qs.get('tribo') || '', codigo: _qs.get('convite') || '' };
+
+var ICONS = {
+  people: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="9" cy="8" r="3"/><path d="M3.5 19c.6-3 2.7-4.5 5.5-4.5S13.9 16 14.5 19"/><circle cx="17" cy="9" r="2.4"/><path d="M16 14.7c2.3.2 3.9 1.6 4.4 4.3"/></svg>',
+  book: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 6c-1.8-1.5-4.2-2-8-2v14c3.8 0 6.2.5 8 2 1.8-1.5 4.2-2 8-2V4c-3.8 0-6.2.5-8 2Z"/><path d="M12 6v14"/></svg>',
+  sheep: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M7 15.5a3.2 3.2 0 0 1-.8-6.3A4 4 0 0 1 10 6a4.2 4.2 0 0 1 7.8 1.4A3.4 3.4 0 0 1 18 14"/><circle cx="17.5" cy="12" r="2.5"/><path d="M8 15.5V19M13 15.5V19M20 6v4M18 8h4"/></svg>',
+  meditate: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="6" r="2.6"/><path d="M12 10v4M5 20c2-2.4 4.4-3.5 7-3.5S17 17.6 19 20M7 13.5c1.7 1.2 3.4 1.8 5 1.8s3.3-.6 5-1.8"/></svg>',
+  camera: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="3" y="7" width="18" height="13" rx="3"/><circle cx="12" cy="13.5" r="3.5"/><path d="M8 7l1.5-2.5h5L16 7"/></svg>'
+};
+function iconFor(tipo) {
+  return tipo === 'leitura' ? ICONS.book
+       : tipo === 'meditacao' ? ICONS.meditate
+       : tipo === 'reuniao' ? ICONS.people : ICONS.sheep;
+}
+document.getElementById('logoIcon').innerHTML = ICONS.people;
+document.getElementById('tribeIcon').innerHTML = ICONS.people;
+document.getElementById('projectIcon').innerHTML = ICONS.camera;
+document.querySelectorAll('[data-icon]').forEach(function (el) { el.innerHTML = ICONS[el.dataset.icon]; });
+
+var $ = function (id) { return document.getElementById(id); };
+function esc(s) {
+  return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+    return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+  });
+}
+function toast(msg) {
+  var t = $('toast'); t.textContent = msg; t.classList.add('show');
+  clearTimeout(toast._t); toast._t = setTimeout(function () { t.classList.remove('show'); }, 4200);
+}
+var loadingCount = 0;
+function setLoading(on) {
+  loadingCount += on ? 1 : -1;
+  if (loadingCount < 0) loadingCount = 0;
+  $('loading').classList.toggle('open', loadingCount > 0);
+}
+/** Chama o backend (Apps Script) por fetch, com loading e erro tratado.
+ *  Content-Type text/plain evita o preflight CORS que o Apps Script
+ *  não responde; o corpo continua sendo JSON {fn, args}. */
+function run(fn) {
+  var args = Array.prototype.slice.call(arguments, 1);
+  setLoading(true);
+  return fetch(BACKEND_URL, {
+    method: 'POST',
+    headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+    body: JSON.stringify({ fn: fn, args: args }),
+    redirect: 'follow'
+  }).then(function (resp) {
+    return resp.text().then(function (text) {
+      var data = null;
+      try { data = JSON.parse(text); } catch (e) { data = null; }
+      if (!data || typeof data.ok === 'undefined') {
+        throw new Error('O servidor respondeu de um jeito inesperado. Tente de novo em instantes.');
+      }
+      if (!data.ok) throw new Error(data.error || 'Algo deu errado. Tente de novo.');
+      return data.result;
+    });
+  }).catch(function (err) {
+    var msg = (err && err.message) ? err.message : '';
+    if (!msg || /failed to fetch|networkerror|load failed/i.test(msg)) {
+      msg = 'Sem conexão com o servidor. Confira a internet e tente de novo.';
+    }
+    toast(msg);
+    throw err;
+  }).then(function (res) { setLoading(false); return res; },
+          function (err) { setLoading(false); throw err; });
+}
+
+var token = '';
+try { token = localStorage.getItem('naPresencaToken') || ''; } catch (e) { token = ''; }
+var S = null;              // estado vindo do servidor
+var selectedDay = 0;       // 0=segunda ... 6=domingo
+var tribeOpen = false;
+var selectedTribeId = '';
+var projectOpen = false;
+var selectedProjectId = '';
+var addKind = 'reuniao';
+
+function saveToken(t) {
+  token = t || '';
+  try {
+    if (token) localStorage.setItem('naPresencaToken', token);
+    else localStorage.removeItem('naPresencaToken');
+  } catch (e) { /* aparelho sem armazenamento: sessão só nesta visita */ }
+}
+
+function longPress(el, fn) {
+  var t = null, fired = false;
+  function start() {
+    fired = false; el.classList.add('pressing'); clearTimeout(t);
+    t = setTimeout(function () {
+      fired = true; el.classList.remove('pressing');
+      if (navigator.vibrate) navigator.vibrate(40);
+      fn();
+    }, 650);
+  }
+  function cancel() { clearTimeout(t); el.classList.remove('pressing'); }
+  el.addEventListener('pointerdown', start);
+  el.addEventListener('pointerup', cancel);
+  el.addEventListener('pointerleave', cancel);
+  el.addEventListener('pointercancel', cancel);
+  el.addEventListener('contextmenu', function (e) { e.preventDefault(); fn(); });
+  el.addEventListener('click', function (e) {
+    if (fired) { e.preventDefault(); e.stopImmediatePropagation(); fired = false; }
+  }, true);
+}
+function doubleTap(el, fn) {
+  var last = 0;
+  el.addEventListener('click', function () {
+    var now = Date.now();
+    if (now - last < 380) { last = 0; fn(); } else { last = now; }
+  });
+}
+
+/* ---------- modal de confirmação ---------- */
+var modalAction = null, modalArchiveAction = null;
+function openModal(o) {
+  $('modalTitle').textContent = o.title;
+  $('modalName').textContent = o.name || '';
+  $('modalText').textContent = o.text || '';
+  $('modalKeep').textContent = o.keep || 'Manter';
+  var rm = $('modalRemove');
+  if (o.remove) { rm.textContent = o.remove; rm.classList.remove('hidden'); }
+  else rm.classList.add('hidden');
+  $('modalArchive').classList.toggle('hidden', !o.archive);
+  modalAction = o.action || null;
+  modalArchiveAction = o.archive || null;
+  $('overlay').classList.add('open');
+}
+function closeModal() { $('overlay').classList.remove('open'); modalAction = null; modalArchiveAction = null; }
+$('modalKeep').onclick = closeModal;
+$('modalRemove').onclick = function () { var a = modalAction; closeModal(); if (a) a(); };
+$('modalArchive').onclick = function () { var a = modalArchiveAction; closeModal(); if (a) a(); };
+$('overlay').addEventListener('click', function (e) { if (e.target === this) closeModal(); });
+
+/* ---------- aviso de nome repetido ---------- */
+function duplicateWarnHtml(res, tribeNomeAtual) {
+  var msg = res.mesmaTribo
+    ? '<b>' + esc(res.nome) + '</b> já faz parte da <b>' + esc(res.triboNome) + '</b>. ' +
+      'Se for outra pessoa com o mesmo nome, coloque outro nome para diferenciar.'
+    : '<b>' + esc(res.nome) + '</b> já está na <b>' + esc(res.triboNome) + '</b>. ' +
+      'Um jovem não fica em duas tribos. Se for outra pessoa com o mesmo nome, ' +
+      'coloque outro nome para diferenciar.';
+  var sugestao = res.nome + ' (' + String(tribeNomeAtual || '').replace(/^Tribo\s+/i, '') + ')';
+  return '<div class="warn"><b>Atenção — nome repetido</b><p>' + msg + '</p>' +
+    '<div class="actions2">' +
+    '<button class="same" data-dup="same">É a mesma pessoa</button>' +
+    '<button class="other" data-dup="other">É outra pessoa</button></div>' +
+    '<div class="hidden" data-dup-rename style="margin-top:11px">' +
+    '<div class="addrow" style="margin-top:0"><input data-dup-input value="' + esc(sugestao) + '">' +
+    '<button class="addbtn" data-dup-save>Salvar com este nome</button></div></div></div>';
+}
+function wireDuplicateWarn(container, onOtherName, onSame) {
+  container.querySelector('[data-dup="same"]').onclick = function () {
+    container.innerHTML = ''; if (onSame) onSame();
+  };
+  container.querySelector('[data-dup="other"]').onclick = function () {
+    var box = container.querySelector('[data-dup-rename]');
+    box.classList.remove('hidden');
+    var input = container.querySelector('[data-dup-input]');
+    input.focus(); input.select();
+  };
+  container.querySelector('[data-dup-save]').onclick = function () {
+    var name = container.querySelector('[data-dup-input]').value.trim();
+    if (name) onOtherName(name);
+  };
+}
+
+/* ---------- entrada ---------- */
+document.querySelectorAll('[data-show]').forEach(function (b) {
+  b.onclick = function () {
+    var i = $(b.dataset.show);
+    i.type = i.type === 'password' ? 'text' : 'password';
+    b.textContent = i.type === 'password' ? 'Ver' : 'Ocultar';
+  };
+});
+
+function showEntry(boot) {
+  $('screen-entry').classList.remove('hidden');
+  $('screen-app').classList.add('hidden');
+  $('setupCard').classList.toggle('hidden', !boot.needsPastorSetup);
+  $('pastorCard').classList.toggle('hidden', !!boot.needsPastorSetup);
+  var hasInvite = boot.invite && boot.invite.valid;
+  $('inviteCard').classList.toggle('hidden', !hasInvite || !!boot.needsPastorSetup);
+  if (hasInvite) {
+    $('inviteSub').textContent = 'Você foi convidado(a) para a ' + boot.invite.triboNome + '.';
+  }
+}
+
+function enterApp(state) {
+  S = state;
+  $('screen-entry').classList.add('hidden');
+  $('screen-app').classList.remove('hidden');
+  var todayIdx = S.semana.findIndex(function (d) { return d.hoje; });
+  if (todayIdx >= 0 && !enterApp._daySet) { selectedDay = todayIdx; enterApp._daySet = true; }
+  if (!selectedTribeId || !S.tribos.some(function (t) { return t.id === selectedTribeId; })) {
+    selectedTribeId = S.me.triboId || (S.tribos[0] && S.tribos[0].id) || '';
+  }
+  render();
+}
+function refresh(state) { if (state) enterApp(state); }
+
+$('setupBtn').onclick = function () {
+  run('apiSetupPastor', $('setupName').value, $('setupPass').value).then(function (res) {
+    saveToken(res.token);
+    toast('Login do Pastor criado. Agora crie a primeira tribo e mande o link de convite.');
+    tribeOpen = true;
+    enterApp(res.state);
+  }).catch(function () {});
+};
+$('pastorBtn').onclick = function () {
+  run('apiLoginPastor', $('pastorName').value, $('pastorPass').value).then(function (res) {
+    saveToken(res.token);
+    toast('Bem-vindo!');
+    enterApp(res.state);
+  }).catch(function () {});
+};
+function joinWith(outroNome) {
+  run('apiJoinByInvite', INVITE.tribo, INVITE.codigo, $('joinName').value, outroNome || '')
+    .then(function (res) {
+      if (res.duplicate) {
+        var box = $('joinWarn');
+        box.innerHTML = duplicateWarnHtml(res, res.triboNome);
+        wireDuplicateWarn(box, function (name) { joinWith(name); }, function () {
+          toast('Então você já está na ' + res.triboNome + '. Se trocou de celular, peça um link novo ao Pastor.');
+        });
+        return;
+      }
+      saveToken(res.token);
+      toast('Bem-vindo(a) ao Na Presença!');
+      enterApp(res.state);
+    }).catch(function () {});
+}
+$('joinBtn').onclick = function () { $('joinWarn').innerHTML = ''; joinWith(''); };
+$('logoutBtn').onclick = function () {
+  run('apiLogout', token).catch(function () {}).then(function () {
+    saveToken(''); S = null; enterApp._daySet = false;
+    boot();
+  });
+};
+
+function boot() {
+  run('apiBootstrap', INVITE.tribo, INVITE.codigo).then(function (bootRes) {
+    if (token && !bootRes.needsPastorSetup) {
+      return run('apiGetState', token).then(enterApp).catch(function () {
+        saveToken(''); showEntry(bootRes);
+      });
+    }
+    showEntry(bootRes);
+  }).catch(function () {});
+}
+</script>
+<script>
+/* ---------- renderização ---------- */
+function fmtHora(h){var s=String(h||'');var m=s.match(/(\d{1,2}):(\d{2})/);if(!m)return s;var hh=('0'+m[1]).slice(-2);return hh+':'+m[2];}
+var CATEGORIAS = [
+  { id: 'firme', nome: 'Jovem firme' },
+  { id: 'frente', nome: 'Linha de frente' },
+  { id: 'batizado', nome: 'Batizado com o Espírito Santo' },
+  { id: 'obreiro', nome: 'Obreiros' }
+];
+function catBadges(cats) {
+  return (cats || []).map(function (id) {
+    var c = CATEGORIAS.find(function (x) { return x.id === id; });
+    return c ? '<span class="cat">' + esc(c.nome) + '</span>' : '';
+  }).join('');
+}
+function isPastor() { return S && S.me.tipo === 'pastor'; }
+function canEdit() { return !!(S && S.me.autorizado); }
+function dayItems(dayIdx) {
+  var items = [];
+  S.tabela.filter(function (it) { return !it.arquivado && it.dias.indexOf(dayIdx) >= 0; })
+    .forEach(function (it) { items.push({ src: 'tabela', it: it }); });
+  S.compromissos.filter(function (c) { return c.dias.indexOf(dayIdx) >= 0; })
+    .forEach(function (c) { items.push({ src: 'compromisso', it: c }); });
+  return items.sort(function (a, b) { return a.it.horario.localeCompare(b.it.horario); });
+}
+function isDone(src, id, data) {
+  return S.presencas.some(function (p) {
+    return p.jovemId === S.me.jovemId && p.itemTipo === src && p.itemId === id && p.data === data;
+  });
+}
+
+function render() {
+  if (!S) return;
+  $('whoLabel').textContent = isPastor()
+    ? S.me.nome + ' · Pastor'
+    : S.me.nome + (canEdit() ? ' · autorizado(a) a editar a tabela' : '');
+  renderTribes();
+  renderProjects();
+  renderGuests();
+  renderRally();
+  renderWeek();
+  renderTabela();
+  renderPhotos();
+  renderPastor();
+}
+
+function renderTribes() {
+  var total = S.tribos.reduce(function (a, t) { return a + t.membros.length; }, 0);
+  $('tribeSummary').textContent = S.tribos.length + ' tribos · ' + total + ' jovens · ' +
+    (tribeOpen ? 'toque para minimizar' : 'toque para ver');
+  $('tribeBody').classList.toggle('open', tribeOpen);
+  $('chev').classList.toggle('open', tribeOpen);
+  $('tribeToggle').setAttribute('aria-expanded', tribeOpen ? 'true' : 'false');
+
+  $('tribes').innerHTML = S.tribos.map(function (t) {
+    return '<button class="tribe' + (t.id === selectedTribeId ? ' sel' : '') +
+      '" data-tribe="' + esc(t.id) + '">' + esc(t.nome) + ' · ' + t.membros.length + '</button>';
+  }).join('') || '<span class="detail">Nenhuma tribo ainda.</span>';
+
+  document.querySelectorAll('[data-tribe]').forEach(function (b) {
+    var id = b.dataset.tribe;
+    b.onclick = function () { selectedTribeId = id; $('youthWarn').innerHTML = ''; renderTribes(); };
+    if (isPastor()) {
+      longPress(b, function () {
+        var t = S.tribos.find(function (x) { return x.id === id; });
+        openModal({
+          title: 'Remover a ' + t.nome + '?',
+          text: 'Tem certeza? Os ' + t.membros.length + ' jovens dela também saem da lista.',
+          keep: 'Manter a tribo', remove: 'Remover a tribo',
+          action: function () {
+            run('apiRemoveTribe', token, id).then(function (st) {
+              toast(t.nome + ' removida.'); refresh(st);
+            }).catch(function () {});
+          }
+        });
+      });
+    }
+  });
+
+  var tribe = S.tribos.find(function (t) { return t.id === selectedTribeId; });
+  $('members').innerHTML = tribe && tribe.membros.length
+    ? tribe.membros.map(function (m) {
+        return '<div class="member' + (m.duplicado ? ' dup' : '') + '" data-member="' + esc(m.id) + '">' +
+          '<span class="avatar">' + esc(m.nome.trim().charAt(0).toUpperCase()) + '</span>' +
+          '<span><b>' + esc(m.nome) + '</b><small>' +
+          (m.duplicado ? 'Também está em outra tribo' : esc(tribe.nome)) + '</small>' +
+          (m.autorizado ? '<span class="auth">Autorizado a editar a tabela</span>' : '') +
+          catBadges(m.categorias) +
+          '</span></div>';
+      }).join('')
+    : '<span class="detail">Nenhum jovem nesta tribo ainda.</span>';
+
+  document.querySelectorAll('[data-member]').forEach(function (el) {
+    var m = tribe.membros.find(function (x) { return x.id === el.dataset.member; });
+    if (!m) return;
+    doubleTap(el, function () {
+      if (!isPastor()) {
+        toast(m.autorizado
+          ? m.nome + ' é autorizado(a) a editar a tabela — nomeado(a) pelo Pastor.'
+          : m.nome + ' não é autorizado(a) a editar a tabela. Só quem o Pastor nomeou pode.');
+        return;
+      }
+      run('apiToggleAuthorization', token, m.id).then(function (st) {
+        toast(m.autorizado
+          ? 'Autorização de ' + m.nome + ' removida.'
+          : m.nome + ' agora está autorizado(a) a editar a tabela.');
+        refresh(st);
+      }).catch(function () {});
+    });
+    longPress(el, function () {
+      var isSelf = S.me.jovemId === m.id;
+      if (!isPastor() && !isSelf) {
+        toast('Só o Pastor pode tirar um jovem da tribo.');
+        return;
+      }
+      openModal({
+        title: 'Remover ' + m.nome + ' da ' + tribe.nome + '?',
+        text: 'Tem certeza? ' + m.nome + ' sai da lista desta tribo.',
+        keep: 'Manter na tribo', remove: 'Remover da tribo',
+        action: function () {
+          run('apiRemoveYouth', token, m.id).then(function (st) {
+            toast(m.nome + ' removido(a) da ' + tribe.nome + '.');
+            if (isSelf) { saveToken(''); S = null; boot(); } else refresh(st);
+          }).catch(function () {});
+        }
+      });
+    });
+  });
+
+  $('newTribeBox').innerHTML = isPastor()
+    ? '<div class="addrow"><input id="newTribeName" placeholder="Nome da nova tribo (ex.: Judá)">' +
+      '<button class="addbtn" id="newTribeBtn">＋ Nova tribo</button></div>'
+    : '';
+  if (isPastor()) {
+    $('newTribeBtn').onclick = function () {
+      run('apiCreateTribe', token, $('newTribeName').value).then(function (st) {
+        toast('Tribo criada. O link de convite dela está na Área do Pastor.');
+        refresh(st);
+      }).catch(function () {});
+    };
+  }
+
+  $('tribeHint').innerHTML = isPastor()
+    ? 'Pastor: <b>clique duas vezes no nome</b> da pessoa para nomear como ' +
+      '<b>autorizado a editar a tabela</b>. Segure um jovem ou uma tribo para remover.'
+    : 'Só edita a tabela quem o Pastor nomeou. <b>Clique duas vezes num nome</b> ' +
+      'para ver se é autorizado. Segure o seu nome para sair da tribo.';
+}
+
+
+function allYouth() {
+  var out = [];
+  (S.tribos || []).forEach(function (t) {
+    t.membros.forEach(function (m) { out.push({ id: m.id, nome: m.nome, triboNome: t.nome }); });
+  });
+  return out;
+}
+function renderProjects() {
+  var projetos = S.projetos || [];
+  var total = projetos.reduce(function (a, pr) { return a + pr.membros.length; }, 0);
+  $('projectSummary').textContent = projetos.length + ' projetos · ' + total + ' pessoas · ' +
+    (projectOpen ? 'toque para minimizar' : 'toque para ver');
+  $('projectBody').classList.toggle('open', projectOpen);
+  $('projectChev').classList.toggle('open', projectOpen);
+  $('projectToggle').setAttribute('aria-expanded', projectOpen ? 'true' : 'false');
+  if (!selectedProjectId || !projetos.some(function (pr) { return pr.id === selectedProjectId; })) {
+    var mine = projetos.find(function (pr) { return pr.souMembro; });
+    selectedProjectId = (mine && mine.id) || (projetos[0] && projetos[0].id) || '';
+  }
+  $('projects').innerHTML = projetos.map(function (pr) {
+    return '<button class="tribe' + (pr.id === selectedProjectId ? ' sel' : '') +
+      '" data-project="' + esc(pr.id) + '">' + esc(pr.nome) + ' · ' + pr.membros.length + '</button>';
+  }).join('') || '<span class="detail">Nenhum projeto ainda.</span>';
+  document.querySelectorAll('[data-project]').forEach(function (b) {
+    var id = b.dataset.project;
+    b.onclick = function () { selectedProjectId = id; renderProjects(); };
+    if (isPastor()) {
+      longPress(b, function () {
+        var pr = projetos.find(function (x) { return x.id === id; });
+        openModal({
+          title: 'Remover o projeto ' + pr.nome + '?',
+          text: 'Tem certeza? As pessoas continuam nas tribos delas; só o projeto sai.',
+          keep: 'Manter o projeto', remove: 'Remover o projeto',
+          action: function () {
+            run('apiRemoveProject', token, id).then(function (st) {
+              toast('Projeto ' + pr.nome + ' removido.'); refresh(st);
+            }).catch(function () {});
+          }
+        });
+      });
+    }
+  });
+  var pr = projetos.find(function (x) { return x.id === selectedProjectId; });
+  $('projectMembers').innerHTML = pr && pr.membros.length
+    ? pr.membros.map(function (m) {
+        return '<div class="member" data-pmember="' + esc(m.id) + '">' +
+          '<span class="avatar">' + esc(m.nome.trim().charAt(0).toUpperCase()) + '</span>' +
+          '<span><b>' + esc(m.nome) + '</b><small>' + esc(m.triboNome) + ' · Projeto ' + esc(pr.nome) + '</small>' +
+          (m.lider ? '<span class="auth">Líder do projeto</span>' : '') +
+          (m.autorizado && !m.lider ? '<span class="auth">Autorizado a editar a tabela</span>' : '') +
+          catBadges(m.categorias) +
+          '</span></div>';
+      }).join('')
+    : '<span class="detail">' + (pr ? 'Ninguém neste projeto ainda.' : 'O Pastor cria os projetos (ex.: Mídia).') + '</span>';
+  if (pr) {
+    document.querySelectorAll('[data-pmember]').forEach(function (el) {
+      var m = pr.membros.find(function (x) { return x.id === el.dataset.pmember; });
+      if (!m) return;
+      doubleTap(el, function () {
+        if (!isPastor()) {
+          toast(m.lider ? m.nome + ' é o líder do projeto ' + pr.nome + '.'
+                        : 'Só o Pastor nomeia o líder do projeto (dois cliques no nome).');
+          return;
+        }
+        if (m.lider) { toast(m.nome + ' já é o líder do projeto ' + pr.nome + '.'); return; }
+        run('apiSetProjectLeader', token, pr.id, m.id).then(function (st) {
+          toast(m.nome + ' agora é líder do projeto ' + pr.nome + ' e pode editar a tabela.');
+          refresh(st);
+        }).catch(function () {});
+      });
+      longPress(el, function () {
+        if (!pr.souLider && S.me.jovemId !== m.id) {
+          toast('Só o Pastor ou o líder do projeto pode tirar pessoas do projeto.');
+          return;
+        }
+        openModal({
+          title: 'Tirar ' + m.nome + ' do projeto ' + pr.nome + '?',
+          text: 'Tem certeza? ' + m.nome + ' continua na ' + m.triboNome + '.',
+          keep: 'Manter no projeto', remove: 'Tirar do projeto',
+          action: function () {
+            run('apiRemoveProjectMember', token, pr.id, m.id).then(function (st) {
+              toast(m.nome + ' saiu do projeto ' + pr.nome + '.'); refresh(st);
+            }).catch(function () {});
+          }
+        });
+      });
+    });
+  }
+  var actions = '';
+  if (pr && pr.souLider) {
+    var options = allYouth()
+      .filter(function (y) { return !pr.membros.some(function (m) { return m.id === y.id; }); })
+      .map(function (y) {
+        return '<option value="' + esc(y.id) + '">' + esc(y.nome) + ' (' + esc(y.triboNome) + ')</option>';
+      }).join('');
+    actions += options
+      ? '<div class="addrow"><select id="projectYouthSelect">' + options + '</select>' +
+        '<button class="addbtn" id="addProjectMemberBtn">＋ No projeto</button></div>'
+      : '<p class="hint">Todo mundo já está neste projeto.</p>';
+  }
+  if (isPastor()) {
+    actions += '<div class="addrow"><input id="newProjectName" placeholder="Nome do novo projeto (ex.: Mídia)">' +
+      '<button class="addbtn" id="newProjectBtn">＋ Novo projeto</button></div>';
+  }
+  $('projectActions').innerHTML = actions;
+  var addBtn = $('addProjectMemberBtn');
+  if (addBtn) addBtn.onclick = function () {
+    run('apiAddProjectMember', token, pr.id, $('projectYouthSelect').value).then(function (st) {
+      toast('Pessoa adicionada no projeto ' + pr.nome + '.'); refresh(st);
+    }).catch(function () {});
+  };
+  var newBtn = $('newProjectBtn');
+  if (newBtn) newBtn.onclick = function () {
+    run('apiCreateProject', token, $('newProjectName').value).then(function (st) {
+      toast('Projeto criado. Adicione as pessoas e nomeie o líder com dois cliques no nome.');
+      projectOpen = true; refresh(st);
+    }).catch(function () {});
+  };
+  $('projectHint').innerHTML = isPastor()
+    ? 'Pastor: <b>dois cliques no nome</b> nomeia o <b>líder do projeto</b> (ele também edita a tabela). ' +
+      'Segure um projeto ou uma pessoa para remover. A pessoa pode estar numa tribo <b>e</b> num projeto.'
+    : 'Projeto é como uma tribo de serviço (ex.: Mídia). Evento só do projeto só aparece pra quem é dele. ' +
+      'Você pode estar numa tribo <b>e</b> num projeto ao mesmo tempo.';
+}
+
+function renderGuests() {
+  var guests = S.convidados || [];
+  if (!$('guestDate').value && S.semana[selectedDay]) $('guestDate').value = S.semana[selectedDay].data;
+  $('guestList').innerHTML = guests.length
+    ? guests.slice(0, 12).map(function (g) {
+        var d = g.data.split('-');
+        var quando = d.length === 3 ? d[2] + '/' + d[1] : g.data;
+        return '<div class="archrow"><span><b>' + esc(g.nome) + '</b> <span class="detail">veio em ' +
+          esc(quando) + (isPastor() ? ' · convidado(a) de ' + esc(g.convidadoPor) : '') + '</span></span>' +
+          '<button class="restore" data-guest-remove="' + esc(g.id) + '">Remover</button></div>';
+      }).join('')
+    : '<p class="detail" style="margin-top:10px">Nenhum convidado registrado ainda.</p>';
+  document.querySelectorAll('[data-guest-remove]').forEach(function (b) {
+    b.onclick = function () {
+      openModal({
+        title: 'Remover este registro de convidado?',
+        text: 'Tem certeza?',
+        keep: 'Manter registro', remove: 'Remover',
+        action: function () {
+          run('apiRemoveGuest', token, b.dataset.guestRemove).then(function (st) {
+            toast('Registro removido.'); refresh(st);
+          }).catch(function () {});
+        }
+      });
+    };
+  });
+}
+
+function renderWeek() {
+  $('week').innerHTML = S.semana.map(function (d, i) {
+    return '<button class="day' + (i === selectedDay ? ' sel' : '') + (d.hoje ? ' today' : '') +
+      '" data-day="' + i + '"><small>' + d.rotulo + '</small><b>' + d.dia + '</b></button>';
+  }).join('');
+  document.querySelectorAll('[data-day]').forEach(function (b) {
+    b.onclick = function () { selectedDay = +b.dataset.day; renderWeek(); renderPhotos(); };
+  });
+
+  var day = S.semana[selectedDay];
+  $('dayTitle').textContent = day.nome + ' · ' + day.dia + '/' + day.mes;
+  var items = dayItems(selectedDay);
+  var doneCount = items.filter(function (x) { return isDone(x.src, x.it.id, day.data); }).length;
+  $('dayProgress').textContent = isPastor()
+    ? items.length + ' itens neste dia'
+    : doneCount + ' de ' + items.length + ' marcados como presente/feito';
+
+  $('items').innerHTML = items.length ? items.map(function (x) {
+    var it = x.it, done = isDone(x.src, it.id, day.data);
+    return '<div class="item" data-item="' + x.src + ':' + esc(it.id) + '">' +
+      '<span class="icon">' + iconFor(it.tipo) + '</span>' +
+      '<div class="meta"><div class="title">' + esc(it.titulo) + '</div>' +
+      '<div class="detail">' + esc(fmtHora(it.horario)) + '</div>' +
+      (x.src === 'tabela' ? '<span class="tag">Tabela do líder espiritual</span>'
+        : it.visibilidade === 'todos' ? '<span class="tag">Todos</span>'
+        : it.visibilidade === 'tribo' ? '<span class="tag">Só ' + esc(it.grupoNome) + '</span>'
+        : it.visibilidade === 'projeto' ? '<span class="tag">Só projeto ' + esc(it.grupoNome) + '</span>' : '') +
+      ((it.categoriasNomes && it.categoriasNomes.length)
+        ? '<span class="tag">Só ' + esc(it.categoriasNomes.join(' · ')) + '</span>' : '') +
+      '</div><div class="actions">' +
+      (isPastor() ? '' :
+        '<button class="presence' + (done ? ' on' : '') + '" data-presence="' + x.src + ':' + esc(it.id) + '">' +
+        (done ? '✓ Presente' : 'Marcar presença') + '</button>') +
+      (x.src === 'tabela' ? '<button class="archivebtn" data-archive="' + esc(it.id) + '">Arquivar</button>' : '') +
+      '</div></div>';
+  }).join('') : '<p class="detail" style="padding:10px 0">Nada neste dia. Toque no ＋ para adicionar.</p>';
+
+  document.querySelectorAll('[data-presence]').forEach(function (b) {
+    b.addEventListener('pointerdown', function (e) { e.stopPropagation(); });
+    b.onclick = function () {
+      var parts = b.dataset.presence.split(':');
+      run('apiTogglePresence', token, parts[0], parts[1], day.data)
+        .then(refresh).catch(function () {});
+    };
+  });
+  document.querySelectorAll('[data-archive]').forEach(function (b) {
+    b.addEventListener('pointerdown', function (e) { e.stopPropagation(); });
+    b.onclick = function () { archiveItem(b.dataset.archive, true); };
+  });
+  document.querySelectorAll('[data-item]').forEach(function (el) {
+    var parts = el.dataset.item.split(':');
+    longPress(el, function () { holdItem(parts[0], parts[1]); });
+  });
+  $('addToTabelaRow').classList.toggle('hidden', !canEdit());
+}
+
+function archiveItem(id, arquivar) {
+  run('apiArchiveTabelaItem', token, id, arquivar).then(function (st) {
+    toast(arquivar ? 'Arquivado. Dá pra restaurar embaixo.' : 'Restaurado para a tabela.');
+    refresh(st);
+  }).catch(function () {});
+}
+
+function holdItem(src, id) {
+  if (src === 'tabela') {
+    var it = S.tabela.find(function (x) { return x.id === id; });
+    if (!it) return;
+    openModal({
+      title: 'Remover da tabela?',
+      name: it.titulo,
+      text: 'Tem certeza? Recomendamos que você siga a tabela do seu líder espiritual.' +
+        (canEdit() ? ' Se preferir, arquive esta opção em vez de remover.'
+                   : ' Você pode arquivar esta opção em vez de remover.'),
+      keep: 'Manter na tabela',
+      archive: function () { archiveItem(id, true); },
+      remove: canEdit() ? 'Remover mesmo assim' : '',
+      action: canEdit() ? function () {
+        run('apiRemoveTabelaItem', token, id).then(function (st) {
+          toast('Removido da tabela. O líder vê isso no histórico.');
+          refresh(st);
+        }).catch(function () {});
+      } : null
+    });
+  } else {
+    var c = S.compromissos.find(function (x) { return x.id === id; });
+    if (!c) return;
+    var souLiderProjeto = c.visibilidade === 'projeto' &&
+      (S.projetos || []).some(function (pr) { return pr.id === c.grupoId && pr.souLider; });
+    if (!isPastor() && c.jovemId !== S.me.jovemId && !souLiderProjeto) {
+      toast('Você só pode remover os seus compromissos.');
+      return;
+    }
+    openModal({
+      title: 'Remover este compromisso?',
+      name: c.titulo,
+      text: 'Tem certeza que quer remover?',
+      keep: 'Manter compromisso', remove: 'Remover mesmo assim',
+      action: function () {
+        run('apiRemoveCompromisso', token, id).then(function (st) {
+          toast('Compromisso removido.'); refresh(st);
+        }).catch(function () {});
+      }
+    });
+  }
+}
+
+function renderTabela() {
+  var active = S.tabela.filter(function (it) { return !it.arquivado; });
+  var arch = S.tabela.filter(function (it) { return it.arquivado; });
+  var diasNome = ['seg', 'ter', 'qua', 'qui', 'sex', 'sáb', 'dom'];
+  $('tabelaBox').innerHTML =
+    (active.length ? active.map(function (it) {
+      return '<div class="item"><span class="icon">' + iconFor(it.tipo) + '</span>' +
+        '<div class="meta"><div class="title">' + esc(it.titulo) + '</div>' +
+        '<div class="detail">' + esc(fmtHora(it.horario)) + ' · ' +
+        (it.dias.length === 7 ? 'todos os dias' : it.dias.map(function (d) { return diasNome[d]; }).join(', ')) +
+        '</div></div>' +
+        '<button class="archivebtn" data-archive2="' + esc(it.id) + '">Arquivar</button></div>';
+    }).join('') : '<p class="detail" style="padding:10px 0">Nada ativo na tabela.</p>') +
+    (canEdit()
+      ? '<div class="locked" style="border-color:var(--accent)"><b>Você pode editar a tabela</b>' +
+        (isPastor() ? ' (login do Pastor).' : ' — o Pastor nomeou você.') +
+        ' Use o botão ＋ e marque “Colocar na tabela do líder espiritual”, ' +
+        'ou a pré-definição “Tabela do líder espiritual”.</div>'
+      : '<div class="locked"><b>Tabela trancada para edição.</b><br>' +
+        'Só quem o Pastor nomeou pode editar a tabela do líder espiritual. ' +
+        'Você pode marcar presença, arquivar uma opção e adicionar os seus compromissos no botão ＋.</div>');
+  document.querySelectorAll('[data-archive2]').forEach(function (b) {
+    b.onclick = function () { archiveItem(b.dataset.archive2, true); };
+  });
+  $('archivedBox').innerHTML = arch.length
+    ? '<h2 style="font-size:15px;margin-top:14px">Arquivados</h2>' + arch.map(function (it) {
+        return '<div class="archrow"><span>' + esc(it.titulo) + '</span>' +
+          '<button class="restore" data-restore="' + esc(it.id) + '">Restaurar</button></div>';
+      }).join('')
+    : '';
+  document.querySelectorAll('[data-restore]').forEach(function (b) {
+    b.onclick = function () { archiveItem(b.dataset.restore, false); };
+  });
+}
+
+function renderPhotos() {
+  var day = S.semana[selectedDay];
+  $('photoSub').textContent = 'Fotos de ' + day.nome.toLowerCase() + ' (' + day.dia + '/' + day.mes + '). Ficam salvas para todos.';
+  var fotos = S.fotos.filter(function (f) { return f.data === day.data; });
+  var slots = fotos.slice();
+  while (slots.length < 3) slots.push(null);
+  $('gallery').innerHTML = slots.map(function (f) {
+    return f
+      ? '<div class="ph" data-photo="' + esc(f.id) + '"><img src="' + esc(f.url) + '" alt="Foto da reunião" loading="lazy"></div>'
+      : '<div class="ph">Foto da reunião</div>';
+  }).join('');
+  document.querySelectorAll('[data-photo]').forEach(function (el) {
+    longPress(el, function () {
+      openModal({
+        title: 'Remover esta foto?',
+        text: 'Tem certeza? A foto sai do aplicativo para todo mundo.',
+        keep: 'Manter foto', remove: 'Remover foto',
+        action: function () {
+          run('apiRemovePhoto', token, el.dataset.photo).then(function (st) {
+            toast('Foto removida.'); refresh(st);
+          }).catch(function () {});
+        }
+      });
+    });
+  });
+}
+
+function fmtQuando(iso) {
+  var d = new Date(iso);
+  if (isNaN(d.getTime())) return '';
+  return d.toLocaleDateString('pt-BR') + ' · ' +
+    d.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
+}
+
+function renderRally() {
+  var ranking = (S.rally && S.rally.ranking) || [];
+  $('rallyBox').innerHTML = ranking.length ? ranking.map(function (r) {
+    return '<div class="rankrow"><span class="pos' + (r.posicao === 1 ? ' first' : '') + '">' +
+      r.posicao + 'º</span><div class="meta"><div class="title">' + esc(r.nome) + '</div>' +
+      (isPastor()
+        ? '<div class="rallybtns">' +
+          [1000, 100, -100].map(function (v) {
+            return '<button data-rally="' + esc(r.triboId) + ':' + v + '">' +
+              (v > 0 ? '+' : '') + v + '</button>';
+          }).join('') +
+          '<button data-rally-free="' + esc(r.triboId) + '" data-name="' + esc(r.nome) + '">Outro valor</button></div>'
+        : '') +
+      '</div><span class="pts">' + r.pontos + ' pts</span></div>';
+  }).join('') : '<p class="detail">Nenhuma tribo ainda para o Rally.</p>';
+  document.querySelectorAll('[data-rally]').forEach(function (b) {
+    b.onclick = function () {
+      var parts = b.dataset.rally.split(':');
+      run('apiAddRallyPoints', token, parts[0], Number(parts[1]), '').then(function (st) {
+        toast('Pontos lançados. Ranking atualizado.'); refresh(st);
+      }).catch(function () {});
+    };
+  });
+  document.querySelectorAll('[data-rally-free]').forEach(function (b) {
+    b.onclick = function () {
+      var v = prompt('Pontos para a ' + b.dataset.name + ' (ex.: 500 ou -50):', '');
+      if (v === null || !String(v).trim()) return;
+      var motivo = prompt('Motivo (opcional):', '') || '';
+      run('apiAddRallyPoints', token, b.dataset.rallyFree, Number(v), motivo).then(function (st) {
+        toast('Pontos lançados. Ranking atualizado.'); refresh(st);
+      }).catch(function () {});
+    };
+  });
+  var hist = isPastor() && S.rally && S.rally.historico;
+  $('rallyHistory').innerHTML = hist && hist.length
+    ? '<h2 style="font-size:15px;margin-top:16px">Lançamentos do Rally</h2>' + hist.map(function (h) {
+        return '<div class="logrow"><b>' + esc(h.triboNome) + '</b> ' +
+          (h.pontos > 0 ? '+' : '') + h.pontos + ' pts' +
+          (h.motivo ? ' · ' + esc(h.motivo) : '') +
+          '<br><span class="when">' + esc(h.quem) + ' · ' + esc(fmtQuando(h.quando)) + '</span></div>';
+      }).join('')
+    : '';
+}
+
+function renderCategories() {
+  var jovens = [];
+  (S.tribos || []).forEach(function (t) {
+    t.membros.forEach(function (m) { jovens.push({ m: m, triboNome: t.nome }); });
+  });
+  $('categoryBox').innerHTML = jovens.length ? jovens.map(function (x) {
+    return '<div class="person"><b>' + esc(x.m.nome) + '</b> ' +
+      '<span class="detail">' + esc(x.triboNome) + '</span><div class="catchecks">' +
+      CATEGORIAS.map(function (c) {
+        return '<label><input type="checkbox" data-cat-youth="' + esc(x.m.id) +
+          '" value="' + c.id + '"' +
+          ((x.m.categorias || []).indexOf(c.id) >= 0 ? ' checked' : '') + '> ' + esc(c.nome) + '</label>';
+      }).join('') + '</div></div>';
+  }).join('') : '<p class="detail">Nenhum jovem ainda.</p>';
+  document.querySelectorAll('[data-cat-youth]').forEach(function (box) {
+    box.onchange = function () {
+      var id = box.dataset.catYouth;
+      var cats = Array.prototype.slice.call(
+        document.querySelectorAll('[data-cat-youth="' + id + '"]:checked'))
+        .map(function (b) { return b.value; });
+      run('apiSetYouthCategories', token, id, cats).then(function (st) {
+        toast('Categorias atualizadas.'); refresh(st);
+      }).catch(function () {});
+    };
+  });
+}
+
+function downloadPastorCsv() {
+  function cell(v) { return '"' + String(v == null ? '' : v).replace(/"/g, '""') + '"'; }
+  function line(arr) { return arr.map(cell).join(';'); }
+  var rows = [];
+  rows.push(line(['Na Presença — Painel do Pastor']));
+  rows.push([]);
+  rows.push(line(['JOVENS POR TRIBO']));
+  rows.push(line(['Tribo', 'Nome', 'Categorias', 'Projetos', 'Leitura (de 7)', 'Meditação (de 7)']));
+  (S.relatorio || []).forEach(function (r) {
+    rows.push(line([r.tribo, r.nome, (r.categoriasNomes || []).join(', '),
+      (r.projetos || []).join(', '), r.leitura, r.meditacao]));
+  });
+  rows.push([]);
+  rows.push(line(['CONVIDADOS']));
+  rows.push(line(['Convidado', 'Convidado por', 'Tribo', 'Vezes', 'Dias']));
+  (S.convidadosResumo || []).forEach(function (g) {
+    rows.push(line([g.nome, g.convidadoPor, g.triboNome, g.vezes, g.dias.join(', ')]));
+  });
+  rows.push([]);
+  rows.push(line(['RALLY — RANKING']));
+  rows.push(line(['Posição', 'Tribo', 'Pontos']));
+  ((S.rally && S.rally.ranking) || []).forEach(function (r) {
+    rows.push(line([r.posicao, r.nome, r.pontos]));
+  });
+  var blob = new Blob(['\ufeff' + rows.join('\r\n')], { type: 'text/csv;charset=utf-8' });
+  var a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'na-presenca-painel-do-pastor.csv';
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(function () { URL.revokeObjectURL(a.href); }, 2000);
+  toast('Planilha organizada baixada.');
+}
+
+function renderPastor() {
+  $('pastorPanel').classList.toggle('hidden', !isPastor());
+  if (!isPastor()) return;
+  $('inviteBox').innerHTML = (S.convites || []).length
+    ? S.convites.map(function (c) {
+        var base = (location.origin && location.origin !== 'null')
+          ? location.origin + location.pathname
+          : location.href.split(/[?#]/)[0];
+        var link = base + '?tribo=' + encodeURIComponent(c.triboId) +
+                   '&convite=' + encodeURIComponent(c.codigo);
+        var msg = encodeURIComponent('Olá! Baixe o Na Presença e entre na ' + c.triboNome +
+          ' por este link: ' + link);
+        return '<div style="margin-top:14px"><b>' + esc(c.triboNome) + '</b>' +
+          '<div class="linkbox"><code>' + esc(link) + '</code>' +
+          '<button class="copy" data-copy="' + esc(link) + '">Copiar</button></div>' +
+          '<a class="whats" target="_blank" rel="noopener" href="https://wa.me/?text=' + msg + '">Enviar no WhatsApp</a>' +
+          '<button class="secondary" data-regen="' + esc(c.triboId) + '">Gerar um link novo</button>' +
+          '<button class="secondary" data-rename="' + esc(c.triboId) + '" data-name="' + esc(c.triboNome) + '">Renomear tribo</button>' +
+          '<div class="note">Se o link vazar, gere um novo: o antigo para de funcionar.</div></div>';
+      }).join('')
+    : '<div class="locked">Crie a primeira tribo ali em cima, na seção Tribo. ' +
+      'O link de convite dela aparece aqui para mandar no WhatsApp.</div>';
+
+  document.querySelectorAll('[data-copy]').forEach(function (b) {
+    b.onclick = function () {
+      var link = b.dataset.copy;
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(link).then(function () {
+          toast('Link copiado. Agora é só colar e mandar.');
+        }, function () { toast(link); });
+      } else toast(link);
+    };
+  });
+  document.querySelectorAll('[data-regen]').forEach(function (b) {
+    b.onclick = function () {
+      openModal({
+        title: 'Gerar um link novo?',
+        text: 'O link antigo para de funcionar na hora. Quem já entrou continua dentro; ' +
+              'só quem ainda não entrou vai precisar do link novo.',
+        keep: 'Manter o link atual', remove: 'Gerar link novo',
+        action: function () {
+          run('apiRegenerateInvite', token, b.dataset.regen).then(function (st) {
+            toast('Link novo gerado.'); refresh(st);
+          }).catch(function () {});
+        }
+      });
+    };
+  });
+
+  document.querySelectorAll('[data-rename]').forEach(function (b) {
+    b.onclick = function () {
+      var nome = prompt('Novo nome da tribo:', b.dataset.name);
+      if (!nome || !nome.trim()) return;
+      run('apiRenameTribe', token, b.dataset.rename, nome).then(function (st) {
+        toast('Tribo renomeada.'); refresh(st);
+      }).catch(function () {});
+    };
+  });
+
+  renderCategories();
+  $('downloadCsvBtn').onclick = downloadPastorCsv;
+  $('guestReportBox').innerHTML = (S.convidadosResumo || []).length
+    ? S.convidadosResumo.map(function (g) {
+        var dias = g.dias.map(function (d) {
+          var p = d.split('-'); return p.length === 3 ? p[2] + '/' + p[1] : d;
+        }).join(', ');
+        return '<div class="person"><b>' + esc(g.nome) + '</b>' +
+          '<div class="detail">Convidado(a) de ' + esc(g.convidadoPor) +
+          (g.triboNome ? ' · ' + esc(g.triboNome) : '') + '<br>Veio ' + g.vezes +
+          (g.vezes === 1 ? ' vez' : ' vezes') + ': ' + esc(dias) + '</div></div>';
+      }).join('')
+    : '<p class="detail">Nenhum convidado registrado ainda.</p>';
+  $('projectReportBox').innerHTML = (S.projetos || []).length
+    ? S.projetos.map(function (pr) {
+        var nomes = pr.membros.map(function (m) {
+          return esc(m.nome) + (m.lider ? ' (líder)' : '') + ' — ' + esc(m.triboNome);
+        }).join('<br>');
+        return '<div class="person"><b>Projeto ' + esc(pr.nome) + '</b>' +
+          '<div class="detail">' + (nomes || 'Ninguém ainda.') + '</div></div>';
+      }).join('')
+    : '<p class="detail">Nenhum projeto ainda. Crie na seção Projetos (ex.: Mídia).</p>';
+
+  $('logBox').innerHTML = (S.historico || []).length
+    ? S.historico.map(function (h) {
+        return '<div class="logrow"><b>' + esc(h.quem) + '</b> ' + esc(h.acao) +
+          '<br><span class="when">' + esc(fmtQuando(h.quando)) + '</span></div>';
+      }).join('')
+    : '<p class="detail">Ninguém mexeu na tabela ainda.</p>';
+
+  $('reportBox').innerHTML = (S.relatorio || []).length
+    ? S.relatorio.map(function (r) {
+        var reunioes = r.reunioes.length
+          ? r.reunioes.map(function (x) {
+              return esc(x.titulo) + ' (' + esc(x.dia) + '): ' + (x.veio ? 'veio ✓' : 'faltou');
+            }).join(' · ')
+          : 'Nenhuma reunião nesta semana ainda';
+        return '<div class="person"><b>' + esc(r.nome) + '</b>' +
+          '<div class="detail">' + esc(r.tribo) +
+          ((r.projetos && r.projetos.length) ? ' · Projeto ' + esc(r.projetos.join(', ')) : '') +
+          (r.autorizado ? ' · autorizado(a) a editar a tabela' : '') +
+          ((r.categoriasNomes && r.categoriasNomes.length)
+            ? '<br>' + esc(r.categoriasNomes.join(' · ')) : '') + '<br>' +
+          reunioes + '<br>Leitura da Bíblia: ' + r.leitura + ' de 7 dias · ' +
+          'Meditação: ' + r.meditacao + ' de 7 dias' +
+          (r.outros ? ' · Outras marcações: ' + r.outros : '') + '</div></div>';
+      }).join('')
+    : '<p class="detail">Nenhum jovem ainda. Mande o link de convite no WhatsApp.</p>';
+}
+</script>
+<script>
+/* ---------- ações da tela ---------- */
+$('tribeToggle').onclick = function () { tribeOpen = !tribeOpen; renderTribes(); };
+$('projectToggle').onclick = function () { projectOpen = !projectOpen; renderProjects(); };
+$('addGuestBtn').onclick = function () {
+  var nome = $('guestName').value.trim();
+  if (!nome) { toast('Coloque o nome do convidado.'); return; }
+  run('apiRegisterGuest', token, { nome: nome, data: $('guestDate').value }).then(function (st) {
+    $('guestName').value = '';
+    toast(nome + ' registrado(a) como convidado(a). O Pastor já vê no acompanhamento.');
+    refresh(st);
+  }).catch(function () {});
+};
+function buildAddCats() {
+  if ($('addCats').children.length) return;
+  $('addCats').innerHTML = CATEGORIAS.map(function (c) {
+    return '<label><input type="checkbox" data-add-cat value="' + c.id + '" checked> ' +
+      esc(c.nome) + '</label>';
+  }).join('');
+}
+function syncVisibilityGroups() {
+  buildAddCats();
+  var vis = $('addVisibility').value;
+  $('addCatsRow').classList.toggle('hidden', vis === 'pessoal');
+  var row = $('addGroupRow'), sel = $('addGroup');
+  if (vis === 'tribo') {
+    $('addGroupLabel').textContent = 'Qual tribo pode ver?';
+    sel.innerHTML = (S.tribos || []).map(function (t) {
+      return '<option value="' + esc(t.id) + '"' +
+        (t.id === S.me.triboId ? ' selected' : '') + '>' + esc(t.nome) + '</option>';
+    }).join('');
+    row.classList.remove('hidden');
+  } else if (vis === 'projeto') {
+    $('addGroupLabel').textContent = 'Qual projeto pode ver?';
+    var meus = (S.projetos || []).filter(function (pr) { return isPastor() || pr.souLider; });
+    sel.innerHTML = meus.length ? meus.map(function (pr) {
+      return '<option value="' + esc(pr.id) + '">Projeto ' + esc(pr.nome) + '</option>';
+    }).join('') : '<option value="">Você não lidera nenhum projeto</option>';
+    row.classList.remove('hidden');
+  } else {
+    row.classList.add('hidden');
+  }
+}
+$('addVisibility').onchange = syncVisibilityGroups;
+
+function addYouthWith(outroNome) {
+  if (!selectedTribeId) { toast('Crie ou escolha uma tribo primeiro.'); return; }
+  run('apiAddYouth', token, selectedTribeId, $('youthName').value, outroNome || '')
+    .then(function (res) {
+      if (res.duplicate) {
+        var tribe = S.tribos.find(function (t) { return t.id === selectedTribeId; });
+        var box = $('youthWarn');
+        box.innerHTML = duplicateWarnHtml(res, tribe ? tribe.nome : '');
+        wireDuplicateWarn(box, function (name) { addYouthWith(name); }, function () {
+          toast('Não adicionei — ' + res.nome + ' continua só na ' + res.triboNome + '.');
+        });
+        return;
+      }
+      $('youthName').value = '';
+      $('youthWarn').innerHTML = '';
+      toast('Jovem adicionado na tribo.');
+      refresh(res.state);
+    }).catch(function () {});
+}
+$('addYouthBtn').onclick = function () { $('youthWarn').innerHTML = ''; addYouthWith(''); };
+$('youthName').addEventListener('keydown', function (e) { if (e.key === 'Enter') $('addYouthBtn').click(); });
+
+document.querySelectorAll('[data-preset]').forEach(function (b) {
+  b.onclick = function () {
+    var p = b.dataset.preset;
+    if (p === 'leader') {
+      if (!canEdit()) {
+        toast('A tabela do líder só pode ser montada pelo Pastor ou por quem ele nomeou.');
+        return;
+      }
+      run('apiApplyLeaderPreset', token).then(function (st) {
+        toast('Tabela do líder espiritual montada para a semana.');
+        refresh(st);
+      }).catch(function () {});
+      return;
+    }
+    var item = p === 'reading'
+      ? { titulo: 'Leitura da Bíblia da semana', tipo: 'leitura', dia: selectedDay, horario: '07:00', repeticao: 'daily' }
+      : p === 'meeting'
+        ? { titulo: 'Reunião da igreja', tipo: 'reuniao', dia: selectedDay, horario: '19:30', repeticao: 'weekly' }
+        : { titulo: 'Culto de domingo', tipo: 'reuniao', dia: 6, horario: '18:00', repeticao: 'weekly' };
+    run('apiAddCompromisso', token, item).then(function (st) {
+      toast(item.titulo + ' entrou no seu calendário.');
+      refresh(st);
+    }).catch(function () {});
+  };
+});
+
+$('addToggle').onclick = function () { $('addSheet').classList.toggle('open'); syncVisibilityGroups(); };
+document.querySelectorAll('.choice').forEach(function (b) {
+  b.onclick = function () {
+    addKind = b.dataset.kind;
+    document.querySelectorAll('.choice').forEach(function (x) {
+      x.classList.toggle('sel', x === b);
+    });
+    $('addForm').classList.remove('hidden');
+    $('addTitle').placeholder = addKind === 'reuniao' ? 'Ex.: Reunião de jovens'
+      : addKind === 'leitura' ? 'Ex.: Leitura de Salmos' : 'Ex.: Visita, ensaio, compromisso...';
+    $('addTitle').focus();
+  };
+});
+$('addSave').onclick = function () {
+  var titulo = $('addTitle').value.trim();
+  var names = { reuniao: 'Reunião da igreja', leitura: 'Leitura da Bíblia', outro: 'Outra coisa' };
+  if (!titulo) titulo = names[addKind];
+  var repeat = $('addRepeat').value;
+  var dias = repeat === 'daily' ? [0, 1, 2, 3, 4, 5, 6]
+    : repeat === 'three' ? [selectedDay, (selectedDay + 2) % 7, (selectedDay + 4) % 7]
+    : [selectedDay];
+  var toTabela = canEdit() && $('addToTabela').checked;
+  var vis = $('addVisibility').value;
+  var call = toTabela
+    ? run('apiAddTabelaItem', token, { titulo: titulo, tipo: addKind, dias: dias, horario: $('addTime').value })
+    : run('apiAddCompromisso', token, {
+        titulo: titulo, tipo: addKind, dia: selectedDay,
+        horario: $('addTime').value, repeticao: repeat,
+        visibilidade: vis, grupoId: $('addGroup').value || '',
+        categorias: Array.prototype.slice.call(
+          document.querySelectorAll('[data-add-cat]:checked')).map(function (b) { return b.value; })
+      });
+  call.then(function (st) {
+    $('addTitle').value = '';
+    $('addToTabela').checked = false;
+    $('addVisibility').value = 'pessoal';
+    document.querySelectorAll('[data-add-cat]').forEach(function (b) { b.checked = true; });
+    syncVisibilityGroups();
+    $('addSheet').classList.remove('open');
+    $('addForm').classList.add('hidden');
+    toast(toTabela ? titulo + ' entrou na tabela do líder.' : titulo + ' entrou no seu calendário.');
+    refresh(st);
+  }).catch(function () {});
+};
+
+/* ---------- fotos: reduz no celular antes de enviar ---------- */
+$('photoBtn').onclick = function () { $('photoInput').click(); };
+$('photoInput').addEventListener('change', function (e) {
+  var files = Array.prototype.slice.call(e.target.files || []);
+  e.target.value = '';
+  if (!files.length) return;
+  var day = S.semana[selectedDay];
+  files.reduce(function (chain, file) {
+    return chain.then(function () { return uploadPhoto(file, day.data); });
+  }, Promise.resolve()).then(function () {
+    toast('Foto(s) da reunião salva(s).');
+  }).catch(function () {});
+});
+function uploadPhoto(file, data) {
+  return new Promise(function (resolve, reject) {
+    var img = new Image();
+    var url = URL.createObjectURL(file);
+    img.onload = function () {
+      URL.revokeObjectURL(url);
+      var max = 1000;
+      var scale = Math.min(1, max / Math.max(img.width, img.height));
+      var canvas = document.createElement('canvas');
+      canvas.width = Math.round(img.width * scale);
+      canvas.height = Math.round(img.height * scale);
+      canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
+      var dataUrl = canvas.toDataURL('image/jpeg', 0.82);
+      run('apiUploadPhoto', token, dataUrl, file.name, data)
+        .then(function (st) { refresh(st); resolve(); })
+        .catch(reject);
+    };
+    img.onerror = function () { URL.revokeObjectURL(url); toast('Não consegui ler essa foto.'); reject(new Error('foto')); };
+    img.src = url;
+  });
+}
+
+boot();
+</script>
+</body>
+</html>
