@@ -72,6 +72,10 @@ input,select{width:100%;padding:13px;border-radius:13px;border:1px solid var(--b
 .chev.open{transform:rotate(180deg)}
 .tribebody{display:none;margin-top:13px;border-top:1px solid var(--border);padding-top:13px}
 .tribebody.open{display:block}
+/* Painel dentro da Área do Pastor (tabela do líder: só Pastor vê) */
+.subpanel{border:1px solid var(--border);border-radius:16px;padding:12px;
+  background:var(--surface2);margin-top:14px}
+.subpanel .tribebody{border-top-color:var(--border)}
 .tribes{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 12px}
 .tribe{border:1px solid var(--border);background:var(--surface2);color:var(--ink);
   border-radius:999px;padding:9px 13px;font-weight:900;cursor:pointer;font:inherit;
@@ -422,10 +426,22 @@ input,select{width:100%;padding:13px;border-radius:13px;border:1px solid var(--b
       <button class="tribehead" id="pastorToggle" aria-expanded="false">
         <span class="icon" id="pastorIcon"></span>
         <span class="meta"><span class="title">Área do Pastor</span>
-        <span class="detail" id="pastorSummary" style="display:block">convites, categorias, convidados e relatório · toque para ver</span></span>
+        <span class="detail" id="pastorSummary" style="display:block">tabela do líder, convites, categorias e relatório · toque para ver</span></span>
         <span class="chev" id="pastorChev">⌄</span>
       </button>
       <div class="tribebody" id="pastorBody">
+      <div class="subpanel" id="tabelaPastorPanel">
+        <button class="tribehead" id="tabelaPastorToggle" aria-expanded="false">
+          <span class="icon" id="tabelaPastorIcon"></span>
+          <span class="meta"><span class="title">Tabela do líder espiritual</span>
+          <span class="detail" id="tabelaPastorSummary" style="display:block"></span></span>
+          <span class="chev" id="tabelaPastorChev">⌄</span>
+        </button>
+        <div class="tribebody" id="tabelaPastorBody">
+          <div class="detail">O que o líder deixou para a semana. Só você, Pastor, vê este painel — os itens aparecem para todos na Semana. Segure um item para remover.</div>
+          <div id="tabelaPastorBox"></div>
+        </div>
+      </div>
       <div id="inviteBox"></div>
       <h2 style="font-size:15px;margin-top:18px">Jovens e categorias</h2>
       <div class="detail">Marque quem é Jovem firme, Linha de frente, Batizado com o Espírito Santo e Obreiros. Evento restrito por categoria só aparece para quem tem a categoria.</div>
@@ -479,6 +495,7 @@ document.getElementById('projectIcon').innerHTML = ICONS.camera;
 document.getElementById('rallyIcon').innerHTML = ICONS.people;
 document.getElementById('photoIcon').innerHTML = ICONS.camera;
 document.getElementById('pastorIcon').innerHTML = ICONS.sheep;
+document.getElementById('tabelaPastorIcon').innerHTML = ICONS.book;
 document.querySelectorAll('[data-icon]').forEach(function (el) { el.innerHTML = ICONS[el.dataset.icon]; });
 
 var $ = function (id) { return document.getElementById(id); };
@@ -540,6 +557,7 @@ var selectedProjectId = '';
 var rallyOpen = false;
 var photoOpen = false;
 var pastorOpen = false;
+var tabelaPastorOpen = false; // tabela do líder: painel só dentro da Área do Pastor
 var guestDraft = {};
 var addKind = 'reuniao';
 
@@ -1348,13 +1366,50 @@ function downloadPastorCsv() {
   toast('Planilha organizada baixada.');
 }
 
+function renderTabelaPastor() {
+  // Painel da tabela do líder: só existe dentro da Área do Pastor (renderPastor
+  // já barra quem não é Pastor; jovem comum e autorizado não veem).
+  var itens = S.tabela || [];
+  $('tabelaPastorBody').classList.toggle('open', tabelaPastorOpen);
+  $('tabelaPastorChev').classList.toggle('open', tabelaPastorOpen);
+  $('tabelaPastorToggle').setAttribute('aria-expanded', tabelaPastorOpen ? 'true' : 'false');
+  $('tabelaPastorSummary').textContent = itens.length +
+    (itens.length === 1 ? ' item' : ' itens') + ' · ' +
+    (tabelaPastorOpen ? 'toque para minimizar' : 'toque para ver');
+  var nomesDias = ['seg', 'ter', 'qua', 'qui', 'sex', 'sáb', 'dom'];
+  $('tabelaPastorBox').innerHTML = itens.length ? itens.map(function (it) {
+    var dias = (it.dias && it.dias.length === 7) ? 'todos os dias'
+      : (it.dias || []).map(function (d) { return nomesDias[d] || ''; }).join(', ');
+    return '<div class="item" data-tabela-item="' + esc(it.id) + '">' +
+      '<span class="icon">' + iconFor(it.tipo) + '</span>' +
+      '<div class="meta"><div class="title">' + esc(it.titulo) + '</div>' +
+      '<div class="detail">' + esc(fmtHora(it.horario)) + (dias ? ' · ' + esc(dias) : '') + '</div>' +
+      (it.arquivado ? '<span class="tag">Arquivado</span>' : '') +
+      '</div><div class="actions">' +
+      '<button class="archivebtn" data-tabela-archive="' + esc(it.id) + '">' +
+      (it.arquivado ? 'Restaurar' : 'Arquivar') + '</button>' +
+      '</div></div>';
+  }).join('') : '<p class="detail" style="padding:10px 0">Tabela vazia. Monte pelas Pré-definições ou pelo botão ＋ marcando “Colocar na tabela do líder espiritual”.</p>';
+  document.querySelectorAll('[data-tabela-archive]').forEach(function (b) {
+    b.addEventListener('pointerdown', function (e) { e.stopPropagation(); });
+    b.onclick = function () {
+      var it = itens.find(function (x) { return x.id === b.dataset.tabelaArchive; });
+      archiveItem(b.dataset.tabelaArchive, !(it && it.arquivado));
+    };
+  });
+  document.querySelectorAll('[data-tabela-item]').forEach(function (el) {
+    longPress(el, function () { holdItem('tabela', el.dataset.tabelaItem); });
+  });
+}
+
 function renderPastor() {
   $('pastorPanel').classList.toggle('hidden', !isPastor());
   if (!isPastor()) return;
+  renderTabelaPastor();
   $('pastorBody').classList.toggle('open', pastorOpen);
   $('pastorChev').classList.toggle('open', pastorOpen);
   $('pastorToggle').setAttribute('aria-expanded', pastorOpen ? 'true' : 'false');
-  $('pastorSummary').textContent = 'convites, categorias, convidados e relatório · ' +
+  $('pastorSummary').textContent = 'tabela do líder, convites, categorias e relatório · ' +
     (pastorOpen ? 'toque para minimizar' : 'toque para ver');
   $('inviteBox').innerHTML = (S.convites || []).length
     ? S.convites.map(function (c) {
@@ -1469,6 +1524,7 @@ $('projectToggle').onclick = function () { projectOpen = !projectOpen; renderPro
 $('rallyToggle').onclick = function () { rallyOpen = !rallyOpen; renderRally(); };
 $('photoToggle').onclick = function () { photoOpen = !photoOpen; renderPhotos(); };
 $('pastorToggle').onclick = function () { pastorOpen = !pastorOpen; renderPastor(); };
+$('tabelaPastorToggle').onclick = function () { tabelaPastorOpen = !tabelaPastorOpen; renderTabelaPastor(); };
 function buildAddCats() {
   if ($('addCats').children.length) return;
   $('addCats').innerHTML = CATEGORIAS.map(function (c) {
