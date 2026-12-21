@@ -231,6 +231,28 @@ input,select{width:100%;padding:13px;border-radius:13px;border:1px solid var(--b
   border-radius:10px;padding:0 11px;font-weight:900;cursor:pointer;font:inherit;white-space:nowrap;font-size:12.5px}
 .itemwrap{border-bottom:1px solid var(--border)}
 .itemwrap .item{border-bottom:0}
+/* Semana: quadradinhos 3 por linha + reunião larga embaixo */
+.tilegrid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:8px 0 2px}
+.tile{border:1px solid var(--border);background:var(--surface2);color:var(--ink);
+  border-radius:16px;padding:10px 5px 7px;min-height:108px;cursor:pointer;
+  display:flex;flex-direction:column;align-items:center;gap:3px;text-align:center;
+  user-select:none;-webkit-user-select:none}
+.tile .icon{width:38px;height:38px;border-radius:12px;background:var(--surface)}
+.tile .icon svg{width:23px;height:23px}
+.tile .title{font-size:12px;font-weight:800;line-height:1.25;overflow-wrap:anywhere}
+.tile .detail{font-size:11px}
+.tile .tag{margin-left:0}
+.tile .check{font-size:13px;font-weight:900;line-height:1;min-height:13px}
+.tile .archivebtn{margin-top:auto}
+.tile.on{background:#1faa55;border-color:#1faa55;color:#fff}
+.tile.on .icon{background:rgba(255,255,255,.22);color:#fff}
+.tile.on .detail{color:rgba(255,255,255,.92)}
+.tile.on .archivebtn{color:rgba(255,255,255,.85)}
+.tile.on .tag{color:#fff;border-color:rgba(255,255,255,.5)}
+.meetwrap{border:1px solid var(--border);border-radius:16px;background:var(--surface2);
+  padding:2px 10px;margin-top:8px}
+.meetwrap .item{border-bottom:0}
+.meetwrap .guestrow{margin:0 0 10px}
 .logout{border:1px solid var(--border);background:transparent;color:var(--muted);
   border-radius:999px;padding:7px 12px;font-weight:800;cursor:pointer;font:inherit;font-size:12px}
 </style>
@@ -1073,31 +1095,54 @@ function renderWeek() {
     ? items.length + ' itens neste dia'
     : doneCount + ' de ' + items.length + ' marcados como presente/feito';
 
-  $('items').innerHTML = items.length ? items.map(function (x) {
+  function tagHtml(x) {
+    var it = x.it;
+    return (x.src === 'tabela' ? ''
+      : it.visibilidade === 'todos' ? '<span class="tag">Todos</span>'
+      : it.visibilidade === 'tribo' ? '<span class="tag">Só ' + esc(it.grupoNome) + '</span>'
+      : it.visibilidade === 'projeto' ? '<span class="tag">Só projeto ' + esc(it.grupoNome) + '</span>' : '') +
+    ((it.categoriasNomes && it.categoriasNomes.length)
+      ? '<span class="tag">Só ' + esc(it.categoriasNomes.join(' · ')) + '</span>' : '');
+  }
+  // Quadradinho: tocar marca/desmarca (verde com ✓). Segurar abre remover/arquivar.
+  function tileHtml(x) {
+    var it = x.it, done = isDone(x.src, it.id, day.data);
+    return '<div class="tile' + (done ? ' on' : '') + '" data-item="' + x.src + ':' + esc(it.id) + '"' +
+      (isPastor() ? '' : ' data-presence="' + x.src + ':' + esc(it.id) + '" role="button" aria-pressed="' + done + '"') + '>' +
+      '<span class="icon">' + iconFor(it.tipo) + '</span>' +
+      '<div class="title">' + esc(it.titulo) + '</div>' +
+      '<div class="detail">' + esc(fmtHora(it.horario)) + '</div>' +
+      (tagHtml(x) ? '<div>' + tagHtml(x) + '</div>' : '') +
+      '<div class="check">' + (done ? '✓' : '') + '</div>' +
+      (x.src === 'tabela' ? '<button class="archivebtn" data-archive="' + esc(it.id) + '">Arquivar</button>' : '') +
+      '</div>';
+  }
+  // Reunião/culto: cartão horizontal largo, embaixo dos quadradinhos.
+  function meetHtml(x) {
     var it = x.it, done = isDone(x.src, it.id, day.data);
     var key = x.src + ':' + it.id;
-    var guestRow = (!isPastor() && done && it.tipo === 'reuniao')
+    var guestRow = (!isPastor() && done)
       ? '<div class="guestrow"><input placeholder="Trouxe alguém? Nome" ' +
         'data-guest-name="' + esc(key) + '" value="' + esc(guestDraft[key] || '') + '">' +
         '<button class="guestbtn" data-guest-add="' + esc(key) + '">Registrar</button></div>'
       : '';
-    return '<div class="itemwrap"><div class="item" data-item="' + x.src + ':' + esc(it.id) + '">' +
+    return '<div class="meetwrap"><div class="item" data-item="' + x.src + ':' + esc(it.id) + '">' +
       '<span class="icon">' + iconFor(it.tipo) + '</span>' +
       '<div class="meta"><div class="title">' + esc(it.titulo) + '</div>' +
-      '<div class="detail">' + esc(fmtHora(it.horario)) +
-      (x.src === 'tabela' ? ''
-        : it.visibilidade === 'todos' ? '<span class="tag">Todos</span>'
-        : it.visibilidade === 'tribo' ? '<span class="tag">Só ' + esc(it.grupoNome) + '</span>'
-        : it.visibilidade === 'projeto' ? '<span class="tag">Só projeto ' + esc(it.grupoNome) + '</span>' : '') +
-      ((it.categoriasNomes && it.categoriasNomes.length)
-        ? '<span class="tag">Só ' + esc(it.categoriasNomes.join(' · ')) + '</span>' : '') +
+      '<div class="detail">' + esc(fmtHora(it.horario)) + tagHtml(x) +
       '</div></div><div class="actions">' +
       (isPastor() ? '' :
         '<button class="presence' + (done ? ' on' : '') + '" data-presence="' + x.src + ':' + esc(it.id) + '">' +
         (done ? '✓ Presente' : 'Marcar') + '</button>') +
       (x.src === 'tabela' ? '<button class="archivebtn" data-archive="' + esc(it.id) + '">Arquivar</button>' : '') +
       '</div></div>' + guestRow + '</div>';
-  }).join('') : '<p class="detail" style="padding:10px 0">Nada neste dia. Toque no ＋ para adicionar.</p>';
+  }
+  var comuns = items.filter(function (x) { return x.it.tipo !== 'reuniao'; });
+  var reunioes = items.filter(function (x) { return x.it.tipo === 'reuniao'; });
+  $('items').innerHTML = items.length
+    ? (comuns.length ? '<div class="tilegrid">' + comuns.map(tileHtml).join('') + '</div>' : '') +
+      reunioes.map(meetHtml).join('')
+    : '<p class="detail" style="padding:10px 0">Nada neste dia. Toque no ＋ para adicionar.</p>';
 
   document.querySelectorAll('[data-presence]').forEach(function (b) {
     b.addEventListener('pointerdown', function (e) { e.stopPropagation(); });
@@ -1151,7 +1196,7 @@ function renderWeek() {
   });
   document.querySelectorAll('[data-archive]').forEach(function (b) {
     b.addEventListener('pointerdown', function (e) { e.stopPropagation(); });
-    b.onclick = function () { archiveItem(b.dataset.archive, true); };
+    b.onclick = function (e) { e.stopPropagation(); archiveItem(b.dataset.archive, true); };
   });
   document.querySelectorAll('[data-item]').forEach(function (el) {
     var parts = el.dataset.item.split(':');
