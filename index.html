@@ -155,6 +155,11 @@ input,select{width:100%;padding:13px;border-radius:13px;border:1px solid var(--b
   color:var(--muted);display:flex;align-items:center;justify-content:center;font-size:11px;
   text-align:center;padding:8px;overflow:hidden;user-select:none;-webkit-user-select:none}
 .ph img{width:100%;height:100%;object-fit:cover;border-radius:14px}
+.ph{position:relative}
+.ph.pendente img{opacity:.55}
+.ph.pendente::after{content:'enviando…';position:absolute;left:50%;bottom:8px;transform:translateX(-50%);
+  background:rgba(4,20,40,.82);color:#fff;font-size:10px;font-weight:800;
+  padding:3px 8px;border-radius:999px;white-space:nowrap}
 /* Pastor */
 .linkbox{display:flex;gap:8px;align-items:center;border:1.5px dashed var(--accent);
   background:var(--surface2);border-radius:15px;padding:12px;margin-top:10px}
@@ -1754,10 +1759,12 @@ function renderPhotos() {
   while (slots.length < 3) slots.push(null);
   $('gallery').innerHTML = slots.map(function (f) {
     return f
-      ? '<div class="ph" data-photo="' + esc(f.id) + '"><img src="' + esc(f.url) + '" alt="Foto da reunião" loading="lazy"></div>'
+      ? '<div class="ph' + (f.pendente ? ' pendente' : '') + '" data-photo="' + esc(f.id) +
+        '"><img src="' + esc(f.url) + '" alt="Foto da reunião" loading="lazy"></div>'
       : '<div class="ph">Foto da reunião</div>';
   }).join('');
   document.querySelectorAll('[data-photo]').forEach(function (el) {
+    if (el.classList.contains('pendente')) return; // ainda enviando: sem remover
     longPress(el, function () {
       openModal({
         title: 'Remover esta foto?',
@@ -2214,23 +2221,33 @@ $('helpOverlay').addEventListener('click', function (e) {
   if (e.target === this) this.classList.remove('open');
 });
 
-/* Adicionar contato (evangelização, jovem) */
+/* Adicionar contato (evangelização, jovem): confirma na hora e limpa o
+ * formulário, sem esperar o servidor nem recarregar o estado. Se falhar,
+ * os dados digitados voltam pro formulário (sem apagar o que a pessoa
+ * já tiver digitado de novo) e o erro é avisado. */
 $('contactSave').onclick = function () {
-  var nome = $('contactName').value.trim();
-  if (!nome) { toast('Coloque o nome do contato.'); $('contactName').focus(); return; }
-  run('apiAddContact', token, {
-    nome: nome,
+  var dados = {
+    nome: $('contactName').value.trim(),
     contato: $('contactInfo').value.trim(),
     endereco: $('contactAddress').value.trim(),
     estadoAtual: $('contactState').value.trim()
-  }).then(function (st) {
-    $('contactName').value = '';
-    $('contactInfo').value = '';
-    $('contactAddress').value = '';
-    $('contactState').value = '';
-    toast(nome + ' salvo(a) nos contatos. O Pastor já vê em Convidados / Contatos.');
-    if (st && st.me) refresh(st);
-  }).catch(function () {});
+  };
+  if (!dados.nome) { toast('Coloque o nome do contato.'); $('contactName').focus(); return; }
+  $('contactName').value = '';
+  $('contactInfo').value = '';
+  $('contactAddress').value = '';
+  $('contactState').value = '';
+  toast(dados.nome + ' salvo(a) nos contatos. O Pastor já vê em Convidados / Contatos.');
+  runOpt('apiAddContact', [token, dados], { silent: true, quiet: true }).catch(function () {
+    if (!$('contactName').value && !$('contactInfo').value &&
+        !$('contactAddress').value && !$('contactState').value) {
+      $('contactName').value = dados.nome;
+      $('contactInfo').value = dados.contato;
+      $('contactAddress').value = dados.endereco;
+      $('contactState').value = dados.estadoAtual;
+    }
+    toast('Não consegui salvar ' + dados.nome + '. Confira a internet e toque em Salvar de novo — os dados ficaram no formulário.');
+  });
 };
 function buildAddCats() {
   if ($('addCats').children.length) return;
@@ -2394,16 +2411,39 @@ function uploadPhoto(file, data) {
     var url = URL.createObjectURL(file);
     img.onload = function () {
       URL.revokeObjectURL(url);
-      var max = 1000;
+      // Reduz bem antes de subir: lado maior ~1024px, JPEG 0.75 —
+      // arquivo leve sobe rápido e a galeria mostra em 3 colunas mesmo.
+      var max = 1024;
       var scale = Math.min(1, max / Math.max(img.width, img.height));
       var canvas = document.createElement('canvas');
       canvas.width = Math.round(img.width * scale);
       canvas.height = Math.round(img.height * scale);
       canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
-      var dataUrl = canvas.toDataURL('image/jpeg', 0.82);
-      run('apiUploadPhoto', token, dataUrl, file.name, data)
-        .then(function (st) { refresh(st); resolve(); })
-        .catch(reject);
+      var dataUrl = canvas.toDataURL('image/jpeg', 0.75);
+      // Otimista: a foto aparece na galeria na hora (imagem local,
+      // "enviando…") e é trocada pela salva quando o servidor confirma.
+      var temp = { id: 'temp-' + Date.now() + '-' + Math.random().toString(36).slice(2),
+        url: dataUrl, data: data, pendente: true };
+      S.fotos.push(temp);
+      renderPhotos();
+      runOpt('apiUploadPhoto', [token, dataUrl, file.name, data], { silent: true })
+        .then(function (res) {
+          var i = S.fotos.indexOf(temp);
+          if (res && res.foto) {
+            var salva = { id: res.foto.id, url: res.foto.url, data: res.foto.data };
+            if (i >= 0) S.fotos[i] = salva; else S.fotos.push(salva);
+          } else if (i >= 0) {
+            delete temp.pendente; // resposta antiga sem foto: mantém a local
+          }
+          renderPhotos();
+          resolve();
+        })
+        .catch(function (err) {
+          var i = S.fotos.indexOf(temp);
+          if (i >= 0) S.fotos.splice(i, 1);
+          renderPhotos();
+          reject(err);
+        });
     };
     img.onerror = function () { URL.revokeObjectURL(url); toast('Não consegui ler essa foto.'); reject(new Error('foto')); };
     img.src = url;
