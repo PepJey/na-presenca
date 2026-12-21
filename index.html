@@ -99,8 +99,8 @@ input,select{width:100%;padding:13px;border-radius:13px;border:1px solid var(--b
 .hint{text-align:center;color:var(--muted);font-size:11px;margin:8px 0 0;line-height:1.45}
 /* Semana */
 .week{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin:10px 0 8px}
-#dayTitle{font-size:15px}
-#dayProgress{font-size:11px}
+#dayTitle{font-size:14.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#dayTitle .prog{color:var(--muted);font-size:12px;font-weight:700}
 .day{border:1px solid var(--border);background:var(--surface2);color:var(--ink);
   border-radius:11px;padding:6px 2px;text-align:center;cursor:pointer;font:inherit}
 .day small{display:block;color:var(--muted);font-size:10px;text-transform:uppercase}
@@ -127,8 +127,8 @@ input,select{width:100%;padding:13px;border-radius:13px;border:1px solid var(--b
   border-radius:999px;padding:9px 12px;font-weight:800;font-size:12.5px;cursor:pointer;min-width:96px;
   white-space:nowrap;font:inherit}
 .presence.on{background:#1faa55;border-color:#1faa55;color:#fff}
-.archivebtn{border:0;background:transparent;color:var(--muted);font-size:10px;
-  font-weight:700;cursor:pointer;padding:1px 4px;font:inherit;opacity:.75}
+.archivebtn{border:0;background:transparent;color:var(--muted);font:inherit;
+  font-size:10px;font-weight:600;cursor:pointer;padding:2px 4px;opacity:.55}
 .tag{display:inline-block;margin-left:5px;font-size:9.5px;font-weight:800;
   color:var(--accent);border:1px solid var(--border);vertical-align:1px;
   padding:1px 6px;border-radius:999px;white-space:nowrap}
@@ -220,11 +220,12 @@ input,select{width:100%;padding:13px;border-radius:13px;border:1px solid var(--b
 .catchecks{display:grid;grid-template-columns:1fr 1fr;gap:4px 10px;margin-top:6px}
 .catchecks label{display:flex;gap:8px;align-items:center;margin:6px 0;font-size:13px}
 .catchecks input{width:20px;height:20px;accent-color:var(--accent)}
-.topcard{text-align:left}
-.topcard .tname{font-size:17px;font-weight:900}
-.topcard .tmeta{color:var(--muted);font-size:13px;line-height:1.55;margin-top:2px}
-.rallycta{width:100%;margin-top:8px;border:0;border-radius:12px;padding:10px;
-  background:var(--accent);color:var(--accent-ink);font-weight:900;cursor:pointer;font:inherit}
+.topcard{text-align:left;padding:10px 12px}
+.topcard .tname{font-size:16px;font-weight:900}
+.topcard .tmeta{color:var(--muted);font-size:12.5px;line-height:1.45;margin-top:1px}
+.rallycta{width:100%;margin-top:7px;border:0;border-radius:11px;padding:8px;
+  background:var(--accent);color:var(--accent-ink);font:inherit;font-size:14px;
+  font-weight:900;cursor:pointer}
 .guestrow{display:flex;gap:6px;margin:0 2px 10px}
 .guestrow input{flex:1;min-width:0;width:auto;padding:9px 10px;font-size:14px;border-radius:10px}
 .guestbtn{border:1px solid var(--accent);background:transparent;color:var(--accent);
@@ -234,12 +235,13 @@ input,select{width:100%;padding:13px;border-radius:13px;border:1px solid var(--b
 /* Semana: quadradinhos 3 por linha + reunião larga embaixo */
 .tilegrid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:8px 0 2px}
 .tile{border:1px solid var(--border);background:var(--surface2);color:var(--ink);
-  border-radius:16px;padding:10px 5px 7px;min-height:108px;cursor:pointer;
+  border-radius:16px;padding:8px 5px 5px;min-height:98px;cursor:pointer;
   display:flex;flex-direction:column;align-items:center;gap:3px;text-align:center;
   user-select:none;-webkit-user-select:none}
-.tile .icon{width:38px;height:38px;border-radius:12px;background:var(--surface)}
-.tile .icon svg{width:23px;height:23px}
-.tile .title{font-size:12px;font-weight:800;line-height:1.25;overflow-wrap:anywhere}
+.tile .icon{width:34px;height:34px;border-radius:11px;background:var(--surface)}
+.tile .icon svg{width:21px;height:21px}
+.tile .title{font-size:12px;font-weight:800;line-height:1.25;overflow-wrap:anywhere;
+  display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .tile .detail{font-size:11px}
 .tile .tag{margin-left:0}
 .tile .check{font-size:13px;font-weight:900;line-height:1;min-height:13px}
@@ -247,7 +249,7 @@ input,select{width:100%;padding:13px;border-radius:13px;border:1px solid var(--b
 .tile.on{background:#1faa55;border-color:#1faa55;color:#fff}
 .tile.on .icon{background:rgba(255,255,255,.22);color:#fff}
 .tile.on .detail{color:rgba(255,255,255,.92)}
-.tile.on .archivebtn{color:rgba(255,255,255,.85)}
+.tile.on .archivebtn{color:rgba(255,255,255,.75)}
 .tile.on .tag{color:#fff;border-color:rgba(255,255,255,.5)}
 .meetwrap{border:1px solid var(--border);border-radius:16px;background:var(--surface2);
   padding:2px 10px;margin-top:8px}
@@ -324,7 +326,6 @@ input,select{width:100%;padding:13px;border-radius:13px;border:1px solid var(--b
       <div class="head"><h2>Semana</h2><span class="count">segunda a domingo</span></div>
       <div class="week" id="week"></div>
       <h2 id="dayTitle"></h2>
-      <div class="detail" id="dayProgress"></div>
       <div id="items"></div>
       <div id="archivedBox"></div>
       <button class="addbig" id="addToggle">＋ Adicionar</button>
@@ -1088,12 +1089,12 @@ function renderWeek() {
   });
 
   var day = S.semana[selectedDay];
-  $('dayTitle').textContent = day.nome + ' · ' + day.dia + '/' + day.mes;
   var items = dayItems(selectedDay);
   var doneCount = items.filter(function (x) { return isDone(x.src, x.it.id, day.data); }).length;
-  $('dayProgress').textContent = isPastor()
-    ? items.length + ' itens neste dia'
-    : doneCount + ' de ' + items.length + ' marcados como presente/feito';
+  $('dayTitle').innerHTML = esc(day.nome.replace('-feira', '')) + ' · ' + day.dia + '/' + day.mes +
+    ' <span class="prog">· ' + (isPastor()
+      ? items.length + (items.length === 1 ? ' item' : ' itens')
+      : doneCount + ' de ' + items.length + ' marcados') + '</span>';
 
   function tagHtml(x) {
     var it = x.it;
