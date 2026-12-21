@@ -736,8 +736,13 @@ function setLoading(on) {
  *  Content-Type text/plain evita o preflight CORS que o Apps Script
  *  não responde; o corpo continua sendo JSON {fn, args}. */
 function run(fn) {
-  var args = Array.prototype.slice.call(arguments, 1);
-  setLoading(true);
+  return runOpt(fn, Array.prototype.slice.call(arguments, 1), null);
+}
+/* opt.silent: sem overlay de carregando (ação otimista, já refletida na
+ * tela). opt.quiet: sem toast de erro (ex.: atualizar Painel em fundo). */
+function runOpt(fn, args, opt) {
+  opt = opt || {};
+  if (!opt.silent) setLoading(true);
   return fetch(BACKEND_URL, {
     method: 'POST',
     headers: { 'Content-Type': 'text/plain;charset=utf-8' },
@@ -758,10 +763,10 @@ function run(fn) {
     if (!msg || /failed to fetch|networkerror|load failed/i.test(msg)) {
       msg = 'Sem conexão com o servidor. Confira a internet e tente de novo.';
     }
-    toast(msg);
+    if (!opt.quiet) toast(msg);
     throw err;
-  }).then(function (res) { setLoading(false); return res; },
-          function (err) { setLoading(false); throw err; });
+  }).then(function (res) { if (!opt.silent) setLoading(false); return res; },
+          function (err) { if (!opt.silent) setLoading(false); throw err; });
 }
 
 var token = '';
@@ -971,14 +976,19 @@ $('logoutBtn').onclick = function () {
 };
 
 function boot() {
-  run('apiBootstrap', INVITE.tribo, INVITE.codigo).then(function (bootRes) {
-    if (token && !bootRes.needsPastorSetup) {
-      return run('apiGetState', token).then(enterApp).catch(function () {
-        saveToken(''); showEntry(bootRes);
-      });
-    }
-    showEntry(bootRes);
-  }).catch(function () {});
+  // Quem já entrou vai direto ao estado (1 chamada, sem bootstrap antes:
+  // cada ida ao Apps Script custa segundos). Só sem sessão, ou se a
+  // sessão caiu, é que o bootstrap decide a tela de entrada.
+  if (token) {
+    run('apiGetState', token).then(enterApp).catch(function () {
+      saveToken('');
+      run('apiBootstrap', INVITE.tribo, INVITE.codigo)
+        .then(showEntry).catch(function () {});
+    });
+    return;
+  }
+  run('apiBootstrap', INVITE.tribo, INVITE.codigo)
+    .then(showEntry).catch(function () {});
 }
 </script>
 <script>
@@ -1594,8 +1604,8 @@ function renderWeek() {
                            itemId: parts[1], data: day.data });
       }
       renderWeek();
-      run('apiTogglePresence', token, parts[0], parts[1], day.data)
-        .then(refresh)
+      runOpt('apiTogglePresence', [token, parts[0], parts[1], day.data], { silent: true })
+        .then(function () { /* resposta leve: a tela já está certa */ })
         .catch(function () {
           if (was) {
             S.presencas.push({ jovemId: S.me.jovemId, itemTipo: parts[0],
@@ -1641,10 +1651,14 @@ function renderWeek() {
 }
 
 function archiveItem(id, arquivar) {
-  run('apiArchiveTabelaItem', token, id, arquivar).then(function (st) {
+  var it = (S.tabela || []).find(function (x) { return x.id === id; });
+  var was = it ? !!it.arquivado : !arquivar;
+  if (it) { it.arquivado = !!arquivar; renderWeek(); renderArchived(); renderTabelaPastor(); }
+  runOpt('apiArchiveTabelaItem', [token, id, arquivar], { silent: true }).then(function () {
     toast(arquivar ? 'Arquivado. Dá pra restaurar em Ideias arquivadas, na Semana.' : 'Restaurado para a Semana.');
-    refresh(st);
-  }).catch(function () {});
+  }).catch(function () {
+    if (it) { it.arquivado = was; renderWeek(); renderArchived(); renderTabelaPastor(); }
+  });
 }
 
 function holdItem(src, id) {
@@ -1766,6 +1780,25 @@ function fmtQuando(iso) {
     d.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
 }
 
+/* Lançar ponto otimista: ranking mexe na hora, servidor confirma em
+ * segundo plano com resposta leve (só o ranking). */
+function launchRally(triboId, pontos, motivo) {
+  var before = JSON.parse(JSON.stringify((S.rally && S.rally.ranking) || []));
+  var row = before.length && (S.rally.ranking || []).find(function (r) { return r.triboId === triboId; });
+  if (row) {
+    row.pontos += pontos;
+    S.rally.ranking.sort(function (a, b) { return b.pontos - a.pontos || a.nome.localeCompare(b.nome); });
+    S.rally.ranking.forEach(function (r, i) { r.posicao = i + 1; });
+    renderRally(); renderTop();
+  }
+  runOpt('apiAddRallyPoints', [token, triboId, pontos, motivo], { silent: true })
+    .then(function (res) {
+      if (res && res.ranking) { S.rally.ranking = res.ranking; renderRally(); renderTop(); }
+      toast('Pontos lançados. Ranking atualizado.');
+    }).catch(function () {
+      S.rally.ranking = before; renderRally(); renderTop();
+    });
+}
 function renderRally() {
   var ranking = (S.rally && S.rally.ranking) || [];
   var leader = ranking[0];
@@ -1799,9 +1832,7 @@ function renderRally() {
   document.querySelectorAll('[data-rally]').forEach(function (b) {
     b.onclick = function () {
       var parts = b.dataset.rally.split(':');
-      run('apiAddRallyPoints', token, parts[0], Number(parts[1]), '').then(function (st) {
-        toast('Pontos lançados. Ranking atualizado.'); refresh(st);
-      }).catch(function () {});
+      launchRally(parts[0], Number(parts[1]), '');
     };
   });
   document.querySelectorAll('[data-rally-free]').forEach(function (b) {
@@ -1809,9 +1840,7 @@ function renderRally() {
       var v = prompt('Pontos para a ' + b.dataset.name + ' (ex.: 500 ou -50):', '');
       if (v === null || !String(v).trim()) return;
       var motivo = prompt('Motivo (opcional):', '') || '';
-      run('apiAddRallyPoints', token, b.dataset.rallyFree, Number(v), motivo).then(function (st) {
-        toast('Pontos lançados. Ranking atualizado.'); refresh(st);
-      }).catch(function () {});
+      launchRally(b.dataset.rallyFree, Number(v), motivo);
     };
   });
   var hist = isPastor() && S.rally && S.rally.historico;
@@ -1857,8 +1886,11 @@ function renderCategories() {
       var cats = Array.prototype.slice.call(
         document.querySelectorAll('[data-cat-youth="' + id + '"].on'))
         .map(function (b) { return b.dataset.cat; });
-      run('apiSetYouthCategories', token, id, cats).then(function (st) {
-        toast('Categorias atualizadas.'); refresh(st);
+      runOpt('apiSetYouthCategories', [token, id, cats], { silent: true }).then(function () {
+        (S.tribos || []).forEach(function (t) {
+          t.membros.forEach(function (m) { if (m.id === id) m.categorias = cats.slice(); });
+        });
+        toast('Categorias atualizadas.');
       }).catch(function () {
         chip.classList.toggle('on', wasOn);
         chip.setAttribute('aria-pressed', wasOn ? 'true' : 'false');
@@ -2152,7 +2184,17 @@ $('tribeToggle').onclick = function () { tribeOpen = !tribeOpen; renderTribes();
 $('projectToggle').onclick = function () { projectOpen = !projectOpen; renderProjects(); };
 $('rallyToggle').onclick = function () { rallyOpen = !rallyOpen; renderRally(); };
 $('photoToggle').onclick = function () { photoOpen = !photoOpen; renderPhotos(); };
-$('pastorToggle').onclick = function () { pastorOpen = !pastorOpen; renderPastor(); };
+var painelRefreshAt = 0;
+$('pastorToggle').onclick = function () {
+  pastorOpen = !pastorOpen; renderPastor();
+  // Aba Painel do Pastor só regenera quando o Pastor abre a área dele,
+  // em segundo plano e sem travar a tela (antes era a cada ação).
+  if (pastorOpen && isPastor() && Date.now() - painelRefreshAt > 60000) {
+    painelRefreshAt = Date.now();
+    runOpt('apiRefreshPainelPastor', [token], { silent: true, quiet: true })
+      .catch(function () {});
+  }
+};
 $('tabelaPastorToggle').onclick = function () { tabelaPastorOpen = !tabelaPastorOpen; renderTabelaPastor(); };
 $('categoriesToggle').onclick = function () { categoriesOpen = !categoriesOpen; renderCategories(); };
 $('contactToggle').onclick = function () { contactOpen = !contactOpen; renderContact(); };
