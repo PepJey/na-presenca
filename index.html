@@ -227,7 +227,7 @@ input,select{width:100%;padding:13px;border-radius:13px;border:1px solid var(--b
 .catchecks label{display:flex;gap:8px;align-items:center;margin:6px 0;font-size:13px}
 .catchecks input{width:20px;height:20px;accent-color:var(--accent)}
 .topcard{text-align:left;padding:10px 12px;position:relative;overflow:hidden}
-.topcard .tribebg{position:absolute;right:-4px;top:50%;transform:translateY(-50%);font-size:104px;line-height:1;opacity:.12;pointer-events:none;z-index:0}
+.topcard .tribebg{position:absolute;right:-22px;top:50%;width:132px;height:132px;transform:translateY(-50%) rotate(-5deg);opacity:.2;pointer-events:none;z-index:0;border-radius:30px;object-fit:cover;filter:saturate(1.25) contrast(1.08) drop-shadow(-10px 12px 14px rgba(0,0,0,.55));-webkit-mask-image:radial-gradient(closest-side,#000 52%,rgba(0,0,0,.55) 76%,transparent 100%);mask-image:radial-gradient(closest-side,#000 52%,rgba(0,0,0,.55) 76%,transparent 100%)}
 .topcard .tname,.topcard .tmeta,.topcard .rallycta{position:relative;z-index:1}
 .topcard .tname{font-size:16px;font-weight:900}
 .topcard .tmeta{color:var(--muted);font-size:12.5px;line-height:1.45;margin-top:1px}
@@ -927,7 +927,7 @@ function renderTop() {
     var ident = triboIdent(tribe ? tribe.nome : '');
     $('topCard').style.borderColor = ident.cor;
     $('topCard').innerHTML =
-      (ident.simbolo ? '<span class="tribebg" aria-hidden="true">' + ident.simbolo + '</span>' : '') +
+      (ident.brasao ? '<img class="tribebg" aria-hidden="true" alt="" src="' + ident.brasao + '">' : '') +
       '<div class="tname" style="color:' + ident.clara + '">' + esc(S.me.nome) + '</div>' +
       '<div class="tmeta" style="color:' + ident.clara + '">' + esc(tribe ? tribe.nome : 'Sem tribo ainda') +
       (sou.length ? ' · ' + esc(sou.join(' · ')) : '') +
