@@ -520,9 +520,18 @@ input,select{width:100%;padding:13px;border-radius:13px;border:1px solid var(--b
         </div>
       </div>
       <div id="inviteBox"></div>
-      <h2 style="font-size:15px;margin-top:18px">Jovens e categorias</h2>
-      <div class="detail">Marque quem é Jovem firme, Linha de frente, Batizado com o Espírito Santo e Obreiros. Evento restrito por categoria só aparece para quem tem a categoria.</div>
-      <div id="categoryBox"></div>
+      <div class="subpanel" id="categoriesPanel">
+        <button class="tribehead" id="categoriesToggle" aria-expanded="false">
+          <span class="icon" id="categoriesIcon"></span>
+          <span class="meta"><span class="title">Jovens e categorias</span>
+          <span class="detail" id="categoriesSummary" style="display:block"></span></span>
+          <span class="chev" id="categoriesChev">⌄</span>
+        </button>
+        <div class="tribebody" id="categoriesBody">
+          <div class="detail">Marque quem é Jovem firme, Linha de frente, Batizado com o Espírito Santo e Obreiros. Evento restrito por categoria só aparece para quem tem a categoria.</div>
+          <div id="categoryBox"></div>
+        </div>
+      </div>
       <button class="secondary" id="downloadCsvBtn">Baixar planilha organizada (CSV)</button>
       <div class="note">A aba “Painel do Pastor” da planilha também fica atualizada para baixar e acompanhar.</div>
       <h2 style="font-size:15px;margin-top:18px">Convidados (quem trouxe quem)</h2>
@@ -573,6 +582,7 @@ document.getElementById('rallyIcon').innerHTML = ICONS.people;
 document.getElementById('photoIcon').innerHTML = ICONS.camera;
 document.getElementById('pastorIcon').innerHTML = ICONS.sheep;
 document.getElementById('tabelaPastorIcon').innerHTML = ICONS.book;
+document.getElementById('categoriesIcon').innerHTML = ICONS.people;
 document.querySelectorAll('[data-icon]').forEach(function (el) { el.innerHTML = ICONS[el.dataset.icon]; });
 
 var $ = function (id) { return document.getElementById(id); };
@@ -635,6 +645,7 @@ var rallyOpen = false;
 var photoOpen = false;
 var pastorOpen = false;
 var tabelaPastorOpen = false; // tabela do líder: painel só dentro da Área do Pastor
+var categoriesOpen = false; // jovens e categorias: aba minimizada na Área do Pastor
 var guestDraft = {};
 var addKind = 'reuniao';
 
@@ -1458,6 +1469,12 @@ function renderCategories() {
   (S.tribos || []).forEach(function (t) {
     t.membros.forEach(function (m) { jovens.push({ m: m, triboNome: t.nome }); });
   });
+  $('categoriesBody').classList.toggle('open', categoriesOpen);
+  $('categoriesChev').classList.toggle('open', categoriesOpen);
+  $('categoriesToggle').setAttribute('aria-expanded', categoriesOpen ? 'true' : 'false');
+  $('categoriesSummary').textContent = jovens.length +
+    (jovens.length === 1 ? ' jovem' : ' jovens') + ' · ' +
+    (categoriesOpen ? 'toque para minimizar' : 'toque para ver');
   $('categoryBox').innerHTML = jovens.length ? jovens.map(function (x) {
     return '<div class="person"><b>' + esc(x.m.nome) + '</b> ' +
       '<span class="detail">' + esc(x.triboNome) + '</span><div class="catchecks">' +
@@ -1672,6 +1689,7 @@ $('rallyToggle').onclick = function () { rallyOpen = !rallyOpen; renderRally(); 
 $('photoToggle').onclick = function () { photoOpen = !photoOpen; renderPhotos(); };
 $('pastorToggle').onclick = function () { pastorOpen = !pastorOpen; renderPastor(); };
 $('tabelaPastorToggle').onclick = function () { tabelaPastorOpen = !tabelaPastorOpen; renderTabelaPastor(); };
+$('categoriesToggle').onclick = function () { categoriesOpen = !categoriesOpen; renderCategories(); };
 function buildAddCats() {
   if ($('addCats').children.length) return;
   $('addCats').innerHTML = CATEGORIAS.map(function (c) {
