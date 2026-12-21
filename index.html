@@ -115,7 +115,7 @@ input,select{width:100%;padding:13px;border-radius:13px;border:1px solid var(--b
 .presence{border:1px solid var(--accent);background:transparent;color:var(--accent);
   border-radius:999px;padding:8px 11px;font-weight:800;font-size:12px;cursor:pointer;
   white-space:nowrap;font:inherit}
-.presence.on{background:var(--accent);color:var(--accent-ink)}
+.presence.on{background:#1faa55;border-color:#1faa55;color:#fff}
 .archivebtn{border:0;background:transparent;color:var(--muted);font-size:11px;
   font-weight:800;cursor:pointer;padding:2px;font:inherit}
 .tag{display:inline-block;margin-top:4px;font-size:10px;font-weight:900;letter-spacing:.04em;
@@ -209,6 +209,17 @@ input,select{width:100%;padding:13px;border-radius:13px;border:1px solid var(--b
 .catchecks{display:grid;grid-template-columns:1fr 1fr;gap:4px 10px;margin-top:6px}
 .catchecks label{display:flex;gap:8px;align-items:center;margin:6px 0;font-size:13px}
 .catchecks input{width:20px;height:20px;accent-color:var(--accent)}
+.topcard{text-align:left}
+.topcard .tname{font-size:20px;font-weight:900}
+.topcard .tmeta{color:var(--muted);font-size:13px;line-height:1.55;margin-top:2px}
+.rallycta{width:100%;margin-top:12px;border:0;border-radius:14px;padding:13px;
+  background:var(--accent);color:var(--accent-ink);font-weight:900;cursor:pointer;font:inherit}
+.guestrow{display:flex;gap:8px;margin-top:9px;width:100%}
+.guestrow input{flex:1;min-width:0;padding:10px}
+.guestbtn{border:1px solid var(--accent);background:transparent;color:var(--accent);
+  border-radius:12px;padding:0 13px;font-weight:900;cursor:pointer;font:inherit;white-space:nowrap}
+.itemwrap{border-bottom:1px solid var(--border);padding-bottom:4px}
+.itemwrap .item{border-bottom:0}
 .logout{border:1px solid var(--border);background:transparent;color:var(--muted);
   border-radius:999px;padding:7px 12px;font-weight:800;cursor:pointer;font:inherit;font-size:12px}
 </style>
@@ -274,68 +285,7 @@ input,select{width:100%;padding:13px;border-radius:13px;border:1px solid var(--b
       <button class="logout" id="logoutBtn">Sair</button>
     </div>
 
-    <div class="panel">
-      <button class="tribehead" id="tribeToggle" aria-expanded="false">
-        <span class="icon" id="tribeIcon"></span>
-        <span class="meta"><span class="title">Tribo</span>
-        <span class="detail" id="tribeSummary" style="display:block"></span></span>
-        <span class="chev" id="chev">⌄</span>
-      </button>
-      <div class="tribebody" id="tribeBody">
-        <div class="tribes" id="tribes"></div>
-        <div class="members" id="members"></div>
-        <div class="addrow">
-          <input id="youthName" placeholder="Nome do jovem">
-          <button class="addbtn" id="addYouthBtn">＋ Adicionar</button>
-        </div>
-        <div id="youthWarn"></div>
-        <div id="newTribeBox"></div>
-        <p class="hint" id="tribeHint"></p>
-      </div>
-    </div>
-
-    <div class="panel">
-      <button class="tribehead" id="projectToggle" aria-expanded="false">
-        <span class="icon" id="projectIcon"></span>
-        <span class="meta"><span class="title">Projetos</span>
-        <span class="detail" id="projectSummary" style="display:block"></span></span>
-        <span class="chev" id="projectChev">⌄</span>
-      </button>
-      <div class="tribebody" id="projectBody">
-        <div class="tribes" id="projects"></div>
-        <div class="members" id="projectMembers"></div>
-        <div id="projectActions"></div>
-        <p class="hint" id="projectHint"></p>
-      </div>
-    </div>
-
-    <div class="panel">
-      <div class="head"><h2>Convidados</h2><span class="count">quem você trouxe</span></div>
-      <div class="detail">Trouxe alguém na reunião? Registra aqui: nome e dia. O convidado não precisa ter o app — o Pastor acompanha por aqui.</div>
-      <div class="row2">
-        <div><label>Nome do convidado</label><input id="guestName" placeholder="Ex.: Maria"></div>
-        <div><label>Dia que veio</label><input id="guestDate" type="date"></div>
-      </div>
-      <button class="secondary" id="addGuestBtn">＋ Registrar convidado</button>
-      <div id="guestList"></div>
-    </div>
-
-    <div class="panel">
-      <div class="head"><h2>Rally</h2><span class="count">campeonato das tribos</span></div>
-      <div class="detail">Todo mundo vê o ranking. Só o Pastor lança os pontos.</div>
-      <div id="rallyBox"></div>
-      <div id="rallyHistory"></div>
-    </div>
-
-    <div class="panel">
-      <div class="head"><h2>Pré-definições</h2><span class="count">1 toque e já entra</span></div>
-      <div class="chips">
-        <button class="chip mainchip" data-preset="leader">Tabela do líder espiritual</button>
-        <button class="chip" data-preset="reading">Leitura diária</button>
-        <button class="chip" data-preset="meeting">Reunião da igreja</button>
-        <button class="chip" data-preset="sunday">Culto de domingo</button>
-      </div>
-    </div>
+    <div class="panel topcard" id="topCard"></div>
 
     <div class="panel">
       <div class="head"><h2>Semana</h2><span class="count">segunda a domingo</span></div>
@@ -392,25 +342,103 @@ input,select{width:100%;padding:13px;border-radius:13px;border:1px solid var(--b
       <p class="hint">Para remover: <b>segure</b> um compromisso por 1 segundo.</p>
     </div>
 
-    <div class="panel">
-      <div class="head"><h2>Tabela do líder espiritual</h2></div>
-      <div class="detail">O que o líder deixou para você ter/fazer na semana.</div>
-      <div id="tabelaBox"></div>
-      <div id="archivedBox"></div>
+    <div class="panel" id="rallyPanel">
+      <button class="tribehead" id="rallyToggle" aria-expanded="false">
+        <span class="icon" id="rallyIcon"></span>
+        <span class="meta"><span class="title">Rally</span>
+        <span class="detail" id="rallySummary" style="display:block"></span></span>
+        <span class="chev" id="rallyChev">⌄</span>
+      </button>
+      <div class="tribebody" id="rallyBody">
+      <div class="detail">Campeonato das tribos. Só o Pastor lança os pontos.</div>
+      <div id="rallyBox"></div>
+      <div id="rallyHistory"></div>
+      </div>
     </div>
 
     <div class="panel">
-      <div class="head"><h2>Fotos da reunião</h2>
-        <button class="chip" id="photoBtn">＋ Foto</button></div>
+      <button class="tribehead" id="tabelaToggle" aria-expanded="false">
+        <span class="icon" id="tabelaIcon"></span>
+        <span class="meta"><span class="title">Tabela do líder espiritual</span>
+        <span class="detail" id="tabelaSummary" style="display:block"></span></span>
+        <span class="chev" id="tabelaChev">⌄</span>
+      </button>
+      <div class="tribebody" id="tabelaBody">
+        <div class="detail">O que o líder deixou para você ter/fazer na semana.</div>
+        <div id="tabelaBox"></div>
+        <div id="archivedBox"></div>
+      </div>
+    </div>
+
+    <div class="panel" id="photoPanel">
+      <button class="tribehead" id="photoToggle" aria-expanded="false">
+        <span class="icon" id="photoIcon"></span>
+        <span class="meta"><span class="title">Fotos da reunião</span>
+        <span class="detail" id="photoSummary" style="display:block"></span></span>
+        <span class="chev" id="photoChev">⌄</span>
+      </button>
+      <div class="tribebody" id="photoBody">
       <div class="detail" id="photoSub"></div>
+      <button class="secondary" id="photoBtn">＋ Adicionar foto</button>
       <input type="file" id="photoInput" accept="image/*" multiple hidden>
       <div class="gallery" id="gallery"></div>
       <p class="hint">Segure uma foto para remover.</p>
+      </div>
+    </div>
+
+    <div class="panel" id="tribePanel">
+      <button class="tribehead" id="tribeToggle" aria-expanded="false">
+        <span class="icon" id="tribeIcon"></span>
+        <span class="meta"><span class="title">Tribo</span>
+        <span class="detail" id="tribeSummary" style="display:block"></span></span>
+        <span class="chev" id="chev">⌄</span>
+      </button>
+      <div class="tribebody" id="tribeBody">
+        <div class="tribes" id="tribes"></div>
+        <div class="members" id="members"></div>
+        <div class="addrow">
+          <input id="youthName" placeholder="Nome do jovem">
+          <button class="addbtn" id="addYouthBtn">＋ Adicionar</button>
+        </div>
+        <div id="youthWarn"></div>
+        <div id="newTribeBox"></div>
+        <p class="hint" id="tribeHint"></p>
+      </div>
+    </div>
+
+    <div class="panel" id="projectPanel">
+      <button class="tribehead" id="projectToggle" aria-expanded="false">
+        <span class="icon" id="projectIcon"></span>
+        <span class="meta"><span class="title">Projetos</span>
+        <span class="detail" id="projectSummary" style="display:block"></span></span>
+        <span class="chev" id="projectChev">⌄</span>
+      </button>
+      <div class="tribebody" id="projectBody">
+        <div class="tribes" id="projects"></div>
+        <div class="members" id="projectMembers"></div>
+        <div id="projectActions"></div>
+        <p class="hint" id="projectHint"></p>
+      </div>
+    </div>
+
+    <div class="panel hidden" id="predefPanel">
+      <div class="head"><h2>Pré-definições</h2><span class="count">1 toque e já entra</span></div>
+      <div class="chips">
+        <button class="chip mainchip" data-preset="leader">Tabela do líder espiritual</button>
+        <button class="chip" data-preset="reading">Leitura diária</button>
+        <button class="chip" data-preset="meeting">Reunião da igreja</button>
+        <button class="chip" data-preset="sunday">Culto de domingo</button>
+      </div>
     </div>
 
     <div class="panel hidden" id="pastorPanel">
-      <h2>Área do Pastor</h2>
-      <div class="detail">Link de convite de cada tribo, quem mexeu na tabela e o relatório da semana.</div>
+      <button class="tribehead" id="pastorToggle" aria-expanded="false">
+        <span class="icon" id="pastorIcon"></span>
+        <span class="meta"><span class="title">Área do Pastor</span>
+        <span class="detail" id="pastorSummary" style="display:block">convites, categorias, convidados e relatório · toque para ver</span></span>
+        <span class="chev" id="pastorChev">⌄</span>
+      </button>
+      <div class="tribebody" id="pastorBody">
       <div id="inviteBox"></div>
       <h2 style="font-size:15px;margin-top:18px">Jovens e categorias</h2>
       <div class="detail">Marque quem é Jovem firme, Linha de frente, Batizado com o Espírito Santo e Obreiros. Evento restrito por categoria só aparece para quem tem a categoria.</div>
@@ -425,7 +453,9 @@ input,select{width:100%;padding:13px;border-radius:13px;border:1px solid var(--b
       <div id="logBox"></div>
       <h2 style="font-size:15px;margin-top:18px">Relatório da semana</h2>
       <div id="reportBox"></div>
+          </div>
     </div>
+
   </div>
 </div>
 
@@ -459,6 +489,10 @@ function iconFor(tipo) {
 document.getElementById('logoIcon').innerHTML = ICONS.people;
 document.getElementById('tribeIcon').innerHTML = ICONS.people;
 document.getElementById('projectIcon').innerHTML = ICONS.camera;
+document.getElementById('tabelaIcon').innerHTML = ICONS.book;
+document.getElementById('rallyIcon').innerHTML = ICONS.people;
+document.getElementById('photoIcon').innerHTML = ICONS.camera;
+document.getElementById('pastorIcon').innerHTML = ICONS.sheep;
 document.querySelectorAll('[data-icon]').forEach(function (el) { el.innerHTML = ICONS[el.dataset.icon]; });
 
 var $ = function (id) { return document.getElementById(id); };
@@ -517,6 +551,11 @@ var tribeOpen = false;
 var selectedTribeId = '';
 var projectOpen = false;
 var selectedProjectId = '';
+var tabelaOpen = false;
+var rallyOpen = false;
+var photoOpen = false;
+var pastorOpen = false;
+var guestDraft = {};
 var addKind = 'reuniao';
 
 function saveToken(t) {
@@ -670,7 +709,7 @@ function joinWith(outroNome) {
         return;
       }
       saveToken(res.token);
-      toast('Bem-vindo(a) ao Na Presença!');
+      toast(res.resumed ? 'Bem-vindo(a) de volta ao Na Presença!' : 'Bem-vindo(a) ao Na Presença!');
       enterApp(res.state);
     }).catch(function () {});
 }
@@ -729,14 +768,54 @@ function render() {
   $('whoLabel').textContent = isPastor()
     ? S.me.nome + ' · Pastor'
     : S.me.nome + (canEdit() ? ' · autorizado(a) a editar a tabela' : '');
+  renderTop();
+  var souLider = (S.projetos || []).some(function (pr) { return pr.souLider; });
+  $('tribePanel').classList.toggle('hidden', !isPastor());
+  $('projectPanel').classList.toggle('hidden', !isPastor() && !souLider);
+  $('predefPanel').classList.toggle('hidden', !isPastor());
   renderTribes();
   renderProjects();
-  renderGuests();
   renderRally();
   renderWeek();
   renderTabela();
   renderPhotos();
   renderPastor();
+}
+
+function myTribe() { return (S.tribos || []).find(function (t) { return t.id === S.me.triboId; }); }
+function myRank() {
+  return ((S.rally && S.rally.ranking) || []).find(function (r) { return r.triboId === S.me.triboId; });
+}
+function renderTop() {
+  var rank = myRank();
+  var rankTxt = rank ? rank.posicao + 'º lugar no Rally · ' + rank.pontos + ' pts' : '';
+  if (isPastor()) {
+    $('topCard').innerHTML = '<div class="tname">' + esc(S.me.nome) + '</div>' +
+      '<div class="tmeta">Pastor</div>' +
+      '<button class="rallycta" id="rallyCta">🏆 Acompanhe o Rally</button>';
+  } else {
+    var tribe = myTribe();
+    var sou = (S.me.categorias || []).map(function (id) {
+      var c = CATEGORIAS.find(function (x) { return x.id === id; });
+      return c ? c.nome : '';
+    }).filter(Boolean);
+    (S.projetos || []).forEach(function (pr) {
+      if (pr.souLider) sou.push('Líder do projeto ' + pr.nome);
+      else if (pr.souMembro) sou.push('Projeto ' + pr.nome);
+    });
+    if (canEdit() && !sou.some(function (x) { return x.indexOf('Líder') === 0; })) {
+      sou.push('Autorizado(a) a editar a tabela');
+    }
+    $('topCard').innerHTML = '<div class="tname">' + esc(S.me.nome) + '</div>' +
+      '<div class="tmeta">' + esc(tribe ? tribe.nome : 'Sem tribo ainda') +
+      (sou.length ? ' · ' + esc(sou.join(' · ')) : '') +
+      (rankTxt ? '<br>Sua tribo está em <b>' + esc(rankTxt) + '</b>' : '') + '</div>' +
+      '<button class="rallycta" id="rallyCta">🏆 Acompanhe o Rally</button>';
+  }
+  $('rallyCta').onclick = function () {
+    rallyOpen = true; renderRally();
+    $('rallyPanel').scrollIntoView({ behavior: 'smooth', block: 'start' });
+  };
 }
 
 function renderTribes() {
@@ -838,8 +917,7 @@ function renderTribes() {
   $('tribeHint').innerHTML = isPastor()
     ? 'Pastor: <b>clique duas vezes no nome</b> da pessoa para nomear como ' +
       '<b>autorizado a editar a tabela</b>. Segure um jovem ou uma tribo para remover.'
-    : 'Só edita a tabela quem o Pastor nomeou. <b>Clique duas vezes num nome</b> ' +
-      'para ver se é autorizado. Segure o seu nome para sair da tribo.';
+    : 'Segure o seu nome para sair da tribo.';
 }
 
 
@@ -968,34 +1046,6 @@ function renderProjects() {
       'Você pode estar numa tribo <b>e</b> num projeto ao mesmo tempo.';
 }
 
-function renderGuests() {
-  var guests = S.convidados || [];
-  if (!$('guestDate').value && S.semana[selectedDay]) $('guestDate').value = S.semana[selectedDay].data;
-  $('guestList').innerHTML = guests.length
-    ? guests.slice(0, 12).map(function (g) {
-        var d = g.data.split('-');
-        var quando = d.length === 3 ? d[2] + '/' + d[1] : g.data;
-        return '<div class="archrow"><span><b>' + esc(g.nome) + '</b> <span class="detail">veio em ' +
-          esc(quando) + (isPastor() ? ' · convidado(a) de ' + esc(g.convidadoPor) : '') + '</span></span>' +
-          '<button class="restore" data-guest-remove="' + esc(g.id) + '">Remover</button></div>';
-      }).join('')
-    : '<p class="detail" style="margin-top:10px">Nenhum convidado registrado ainda.</p>';
-  document.querySelectorAll('[data-guest-remove]').forEach(function (b) {
-    b.onclick = function () {
-      openModal({
-        title: 'Remover este registro de convidado?',
-        text: 'Tem certeza?',
-        keep: 'Manter registro', remove: 'Remover',
-        action: function () {
-          run('apiRemoveGuest', token, b.dataset.guestRemove).then(function (st) {
-            toast('Registro removido.'); refresh(st);
-          }).catch(function () {});
-        }
-      });
-    };
-  });
-}
-
 function renderWeek() {
   $('week').innerHTML = S.semana.map(function (d, i) {
     return '<button class="day' + (i === selectedDay ? ' sel' : '') + (d.hoje ? ' today' : '') +
@@ -1015,7 +1065,13 @@ function renderWeek() {
 
   $('items').innerHTML = items.length ? items.map(function (x) {
     var it = x.it, done = isDone(x.src, it.id, day.data);
-    return '<div class="item" data-item="' + x.src + ':' + esc(it.id) + '">' +
+    var key = x.src + ':' + it.id;
+    var guestRow = (!isPastor() && it.tipo === 'reuniao')
+      ? '<div class="guestrow"><input placeholder="Trouxe alguém? Nome do convidado" ' +
+        'data-guest-name="' + esc(key) + '" value="' + esc(guestDraft[key] || '') + '">' +
+        '<button class="guestbtn" data-guest-add="' + esc(key) + '">Registrar</button></div>'
+      : '';
+    return '<div class="itemwrap"><div class="item" data-item="' + x.src + ':' + esc(it.id) + '">' +
       '<span class="icon">' + iconFor(it.tipo) + '</span>' +
       '<div class="meta"><div class="title">' + esc(it.titulo) + '</div>' +
       '<div class="detail">' + esc(fmtHora(it.horario)) + '</div>' +
@@ -1030,15 +1086,57 @@ function renderWeek() {
         '<button class="presence' + (done ? ' on' : '') + '" data-presence="' + x.src + ':' + esc(it.id) + '">' +
         (done ? '✓ Presente' : 'Marcar presença') + '</button>') +
       (x.src === 'tabela' ? '<button class="archivebtn" data-archive="' + esc(it.id) + '">Arquivar</button>' : '') +
-      '</div></div>';
+      '</div></div>' + guestRow + '</div>';
   }).join('') : '<p class="detail" style="padding:10px 0">Nada neste dia. Toque no ＋ para adicionar.</p>';
 
   document.querySelectorAll('[data-presence]').forEach(function (b) {
     b.addEventListener('pointerdown', function (e) { e.stopPropagation(); });
     b.onclick = function () {
       var parts = b.dataset.presence.split(':');
+      var was = isDone(parts[0], parts[1], day.data);
+      // Otimista: fica verde na hora; se o servidor falhar, reverte.
+      if (was) {
+        S.presencas = S.presencas.filter(function (p) {
+          return !(p.jovemId === S.me.jovemId && p.itemTipo === parts[0] &&
+                   p.itemId === parts[1] && p.data === day.data);
+        });
+      } else {
+        S.presencas.push({ jovemId: S.me.jovemId, itemTipo: parts[0],
+                           itemId: parts[1], data: day.data });
+      }
+      renderWeek();
       run('apiTogglePresence', token, parts[0], parts[1], day.data)
-        .then(refresh).catch(function () {});
+        .then(refresh)
+        .catch(function () {
+          if (was) {
+            S.presencas.push({ jovemId: S.me.jovemId, itemTipo: parts[0],
+                               itemId: parts[1], data: day.data });
+          } else {
+            S.presencas = S.presencas.filter(function (p) {
+              return !(p.jovemId === S.me.jovemId && p.itemTipo === parts[0] &&
+                       p.itemId === parts[1] && p.data === day.data);
+            });
+          }
+          renderWeek();
+          toast('Não salvou. Confira a internet e toque de novo.');
+        });
+    };
+  });
+  document.querySelectorAll('[data-guest-name]').forEach(function (inp) {
+    inp.addEventListener('pointerdown', function (e) { e.stopPropagation(); });
+    inp.oninput = function () { guestDraft[inp.dataset.guestName] = inp.value; };
+  });
+  document.querySelectorAll('[data-guest-add]').forEach(function (b) {
+    b.addEventListener('pointerdown', function (e) { e.stopPropagation(); });
+    b.onclick = function () {
+      var key = b.dataset.guestAdd;
+      var nome = (guestDraft[key] || '').trim();
+      if (!nome) { toast('Coloque o nome de quem você trouxe.'); return; }
+      run('apiRegisterGuest', token, { nome: nome, data: day.data }).then(function (st) {
+        delete guestDraft[key];
+        toast(nome + ' registrado(a) como seu convidado. O Pastor já vê.');
+        refresh(st);
+      }).catch(function () {});
     };
   });
   document.querySelectorAll('[data-archive]').forEach(function (b) {
@@ -1105,6 +1203,11 @@ function holdItem(src, id) {
 function renderTabela() {
   var active = S.tabela.filter(function (it) { return !it.arquivado; });
   var arch = S.tabela.filter(function (it) { return it.arquivado; });
+  $('tabelaSummary').textContent = active.length + (active.length === 1 ? ' item' : ' itens') +
+    ' · ' + (tabelaOpen ? 'toque para minimizar' : 'toque para ver');
+  $('tabelaBody').classList.toggle('open', tabelaOpen);
+  $('tabelaChev').classList.toggle('open', tabelaOpen);
+  $('tabelaToggle').setAttribute('aria-expanded', tabelaOpen ? 'true' : 'false');
   var diasNome = ['seg', 'ter', 'qua', 'qui', 'sex', 'sáb', 'dom'];
   $('tabelaBox').innerHTML =
     (active.length ? active.map(function (it) {
@@ -1120,9 +1223,7 @@ function renderTabela() {
         (isPastor() ? ' (login do Pastor).' : ' — o Pastor nomeou você.') +
         ' Use o botão ＋ e marque “Colocar na tabela do líder espiritual”, ' +
         'ou a pré-definição “Tabela do líder espiritual”.</div>'
-      : '<div class="locked"><b>Tabela trancada para edição.</b><br>' +
-        'Só quem o Pastor nomeou pode editar a tabela do líder espiritual. ' +
-        'Você pode marcar presença, arquivar uma opção e adicionar os seus compromissos no botão ＋.</div>');
+      : '<div class="locked"><b>Tabela trancada para edição.</b> Só quem o Pastor nomeou edita.</div>');
   document.querySelectorAll('[data-archive2]').forEach(function (b) {
     b.onclick = function () { archiveItem(b.dataset.archive2, true); };
   });
@@ -1139,6 +1240,11 @@ function renderTabela() {
 
 function renderPhotos() {
   var day = S.semana[selectedDay];
+  $('photoSummary').textContent = S.fotos.filter(function (f) { return f.data === day.data; }).length +
+    ' neste dia · ' + (photoOpen ? 'toque para minimizar' : 'toque para ver');
+  $('photoBody').classList.toggle('open', photoOpen);
+  $('photoChev').classList.toggle('open', photoOpen);
+  $('photoToggle').setAttribute('aria-expanded', photoOpen ? 'true' : 'false');
   $('photoSub').textContent = 'Fotos de ' + day.nome.toLowerCase() + ' (' + day.dia + '/' + day.mes + '). Ficam salvas para todos.';
   var fotos = S.fotos.filter(function (f) { return f.data === day.data; });
   var slots = fotos.slice();
@@ -1173,6 +1279,13 @@ function fmtQuando(iso) {
 
 function renderRally() {
   var ranking = (S.rally && S.rally.ranking) || [];
+  var leader = ranking[0];
+  $('rallySummary').textContent = (leader
+    ? '1º ' + leader.nome + ' · ' + leader.pontos + ' pts · ' : '') +
+    (rallyOpen ? 'toque para minimizar' : 'toque para ver o ranking');
+  $('rallyBody').classList.toggle('open', rallyOpen);
+  $('rallyChev').classList.toggle('open', rallyOpen);
+  $('rallyToggle').setAttribute('aria-expanded', rallyOpen ? 'true' : 'false');
   $('rallyBox').innerHTML = ranking.length ? ranking.map(function (r) {
     return '<div class="rankrow"><span class="pos' + (r.posicao === 1 ? ' first' : '') + '">' +
       r.posicao + 'º</span><div class="meta"><div class="title">' + esc(r.nome) + '</div>' +
@@ -1278,6 +1391,11 @@ function downloadPastorCsv() {
 function renderPastor() {
   $('pastorPanel').classList.toggle('hidden', !isPastor());
   if (!isPastor()) return;
+  $('pastorBody').classList.toggle('open', pastorOpen);
+  $('pastorChev').classList.toggle('open', pastorOpen);
+  $('pastorToggle').setAttribute('aria-expanded', pastorOpen ? 'true' : 'false');
+  $('pastorSummary').textContent = 'convites, categorias, convidados e relatório · ' +
+    (pastorOpen ? 'toque para minimizar' : 'toque para ver');
   $('inviteBox').innerHTML = (S.convites || []).length
     ? S.convites.map(function (c) {
         var base = (location.origin && location.origin !== 'null')
@@ -1388,15 +1506,10 @@ function renderPastor() {
 /* ---------- ações da tela ---------- */
 $('tribeToggle').onclick = function () { tribeOpen = !tribeOpen; renderTribes(); };
 $('projectToggle').onclick = function () { projectOpen = !projectOpen; renderProjects(); };
-$('addGuestBtn').onclick = function () {
-  var nome = $('guestName').value.trim();
-  if (!nome) { toast('Coloque o nome do convidado.'); return; }
-  run('apiRegisterGuest', token, { nome: nome, data: $('guestDate').value }).then(function (st) {
-    $('guestName').value = '';
-    toast(nome + ' registrado(a) como convidado(a). O Pastor já vê no acompanhamento.');
-    refresh(st);
-  }).catch(function () {});
-};
+$('tabelaToggle').onclick = function () { tabelaOpen = !tabelaOpen; renderTabela(); };
+$('rallyToggle').onclick = function () { rallyOpen = !rallyOpen; renderRally(); };
+$('photoToggle').onclick = function () { photoOpen = !photoOpen; renderPhotos(); };
+$('pastorToggle').onclick = function () { pastorOpen = !pastorOpen; renderPastor(); };
 function buildAddCats() {
   if ($('addCats').children.length) return;
   $('addCats').innerHTML = CATEGORIAS.map(function (c) {
