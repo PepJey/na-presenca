@@ -220,7 +220,9 @@ input,select{width:100%;padding:13px;border-radius:13px;border:1px solid var(--b
 .catchecks{display:grid;grid-template-columns:1fr 1fr;gap:4px 10px;margin-top:6px}
 .catchecks label{display:flex;gap:8px;align-items:center;margin:6px 0;font-size:13px}
 .catchecks input{width:20px;height:20px;accent-color:var(--accent)}
-.topcard{text-align:left;padding:10px 12px}
+.topcard{text-align:left;padding:10px 12px;position:relative;overflow:hidden}
+.topcard .tribebg{position:absolute;right:-4px;top:50%;transform:translateY(-50%);font-size:104px;line-height:1;opacity:.12;pointer-events:none;z-index:0}
+.topcard .tname,.topcard .tmeta,.topcard .rallycta{position:relative;z-index:1}
 .topcard .tname{font-size:16px;font-weight:900}
 .topcard .tmeta{color:var(--muted);font-size:12.5px;line-height:1.45;margin-top:1px}
 .rallycta{width:100%;margin-top:7px;border:0;border-radius:11px;padding:8px;
@@ -858,10 +860,33 @@ function myTribe() { return (S.tribos || []).find(function (t) { return t.id ===
 function myRank() {
   return ((S.rally && S.rally.ranking) || []).find(function (r) { return r.triboId === S.me.triboId; });
 }
+/* Identidade visual das tribos FJU: cor base, cor clareada p/ texto, símbolo */
+var TRIBO_IDENT = {
+  aser:     { cor: '#d9a441', clara: '#ecca7e', simbolo: '🌳' },
+  asser:    { cor: '#d9a441', clara: '#ecca7e', simbolo: '🌳' },
+  benjamim: { cor: '#c0392b', clara: '#ef9a8f', simbolo: '🐺' },
+  benjamin: { cor: '#c0392b', clara: '#ef9a8f', simbolo: '🐺' },
+  gade:     { cor: '#7d3c98', clara: '#c39bd3', simbolo: '⛺' },
+  efraim:   { cor: '#555555', clara: '#bdbdbd', simbolo: '⛰️' },
+  issacar:  { cor: '#2e4a9e', clara: '#93a9e8', simbolo: '🐴' },
+  juda:     { cor: '#1e8449', clara: '#6fce8e', simbolo: '🦁' },
+  levi:     { cor: '#c2185b', clara: '#f48fb1', simbolo: '💎' },
+  manasses: { cor: '#2471a3', clara: '#6cb8dd', simbolo: '🏔️' },
+  ruben:    { cor: '#e67e22', clara: '#ffb26b', simbolo: '☀️' },
+  naftali:  { cor: '#d35400', clara: '#ff9a66', simbolo: '🦌' },
+  zebulom:  { cor: '#5dade2', clara: '#a5d3f2', simbolo: '⛵' },
+  simeao:   { cor: '#148f77', clara: '#4fc9b0', simbolo: '🏰' }
+};
+function triboIdent(nome) {
+  var k = String(nome || '').toLowerCase().normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '').replace(/^tribo\s+/, '').trim();
+  return TRIBO_IDENT[k] || { cor: '#1e88e5', clara: '#7db9f0', simbolo: '' };
+}
 function renderTop() {
   var rank = myRank();
   var rankTxt = rank ? rank.posicao + 'º lugar no Rally · ' + rank.pontos + ' pts' : '';
   if (isPastor()) {
+    $('topCard').style.borderColor = '';
     $('topCard').innerHTML = '<div class="tname">' + esc(S.me.nome) + '</div>' +
       '<div class="tmeta">Pastor</div>' +
       '<button class="rallycta" id="rallyCta">🏆 Acompanhe o Rally</button>';
@@ -878,8 +903,12 @@ function renderTop() {
     if (canEdit() && !sou.some(function (x) { return x.indexOf('Líder') === 0; })) {
       sou.push('Autorizado(a) a editar a tabela');
     }
-    $('topCard').innerHTML = '<div class="tname">' + esc(S.me.nome) + '</div>' +
-      '<div class="tmeta">' + esc(tribe ? tribe.nome : 'Sem tribo ainda') +
+    var ident = triboIdent(tribe ? tribe.nome : '');
+    $('topCard').style.borderColor = ident.cor;
+    $('topCard').innerHTML =
+      (ident.simbolo ? '<span class="tribebg" aria-hidden="true">' + ident.simbolo + '</span>' : '') +
+      '<div class="tname" style="color:' + ident.clara + '">' + esc(S.me.nome) + '</div>' +
+      '<div class="tmeta" style="color:' + ident.clara + '">' + esc(tribe ? tribe.nome : 'Sem tribo ainda') +
       (sou.length ? ' · ' + esc(sou.join(' · ')) : '') +
       (rankTxt ? '<br>Sua tribo está em <b>' + esc(rankTxt) + '</b>' : '') + '</div>' +
       '<button class="rallycta" id="rallyCta">🏆 Acompanhe o Rally</button>';
