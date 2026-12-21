@@ -293,6 +293,7 @@ input,select{width:100%;padding:13px;border-radius:13px;border:1px solid var(--b
       <h2 id="dayTitle"></h2>
       <div class="detail" id="dayProgress"></div>
       <div id="items"></div>
+      <div id="archivedBox"></div>
       <button class="addbig" id="addToggle">＋ Adicionar</button>
       <div class="sheet" id="addSheet">
         <b>O que você quer adicionar?</b>
@@ -353,20 +354,6 @@ input,select{width:100%;padding:13px;border-radius:13px;border:1px solid var(--b
       <div class="detail">Campeonato das tribos. Só o Pastor lança os pontos.</div>
       <div id="rallyBox"></div>
       <div id="rallyHistory"></div>
-      </div>
-    </div>
-
-    <div class="panel">
-      <button class="tribehead" id="tabelaToggle" aria-expanded="false">
-        <span class="icon" id="tabelaIcon"></span>
-        <span class="meta"><span class="title">Tabela do líder espiritual</span>
-        <span class="detail" id="tabelaSummary" style="display:block"></span></span>
-        <span class="chev" id="tabelaChev">⌄</span>
-      </button>
-      <div class="tribebody" id="tabelaBody">
-        <div class="detail">O que o líder deixou para você ter/fazer na semana.</div>
-        <div id="tabelaBox"></div>
-        <div id="archivedBox"></div>
       </div>
     </div>
 
@@ -489,7 +476,6 @@ function iconFor(tipo) {
 document.getElementById('logoIcon').innerHTML = ICONS.people;
 document.getElementById('tribeIcon').innerHTML = ICONS.people;
 document.getElementById('projectIcon').innerHTML = ICONS.camera;
-document.getElementById('tabelaIcon').innerHTML = ICONS.book;
 document.getElementById('rallyIcon').innerHTML = ICONS.people;
 document.getElementById('photoIcon').innerHTML = ICONS.camera;
 document.getElementById('pastorIcon').innerHTML = ICONS.sheep;
@@ -551,7 +537,6 @@ var tribeOpen = false;
 var selectedTribeId = '';
 var projectOpen = false;
 var selectedProjectId = '';
-var tabelaOpen = false;
 var rallyOpen = false;
 var photoOpen = false;
 var pastorOpen = false;
@@ -777,7 +762,7 @@ function render() {
   renderProjects();
   renderRally();
   renderWeek();
-  renderTabela();
+  renderArchived();
   renderPhotos();
   renderPastor();
 }
@@ -1152,7 +1137,7 @@ function renderWeek() {
 
 function archiveItem(id, arquivar) {
   run('apiArchiveTabelaItem', token, id, arquivar).then(function (st) {
-    toast(arquivar ? 'Arquivado. Dá pra restaurar embaixo.' : 'Restaurado para a tabela.');
+    toast(arquivar ? 'Arquivado. Dá pra restaurar em Arquivados, na Semana.' : 'Restaurado para a Semana.');
     refresh(st);
   }).catch(function () {});
 }
@@ -1200,33 +1185,9 @@ function holdItem(src, id) {
   }
 }
 
-function renderTabela() {
-  var active = S.tabela.filter(function (it) { return !it.arquivado; });
+function renderArchived() {
+  // Sem seção da tabela: itens aparecem na Semana; aqui só restaurar arquivados.
   var arch = S.tabela.filter(function (it) { return it.arquivado; });
-  $('tabelaSummary').textContent = active.length + (active.length === 1 ? ' item' : ' itens') +
-    ' · ' + (tabelaOpen ? 'toque para minimizar' : 'toque para ver');
-  $('tabelaBody').classList.toggle('open', tabelaOpen);
-  $('tabelaChev').classList.toggle('open', tabelaOpen);
-  $('tabelaToggle').setAttribute('aria-expanded', tabelaOpen ? 'true' : 'false');
-  var diasNome = ['seg', 'ter', 'qua', 'qui', 'sex', 'sáb', 'dom'];
-  $('tabelaBox').innerHTML =
-    (active.length ? active.map(function (it) {
-      return '<div class="item"><span class="icon">' + iconFor(it.tipo) + '</span>' +
-        '<div class="meta"><div class="title">' + esc(it.titulo) + '</div>' +
-        '<div class="detail">' + esc(fmtHora(it.horario)) + ' · ' +
-        (it.dias.length === 7 ? 'todos os dias' : it.dias.map(function (d) { return diasNome[d]; }).join(', ')) +
-        '</div></div>' +
-        '<button class="archivebtn" data-archive2="' + esc(it.id) + '">Arquivar</button></div>';
-    }).join('') : '<p class="detail" style="padding:10px 0">Nada ativo na tabela.</p>') +
-    (canEdit()
-      ? '<div class="locked" style="border-color:var(--accent)"><b>Você pode editar a tabela</b>' +
-        (isPastor() ? ' (login do Pastor).' : ' — o Pastor nomeou você.') +
-        ' Use o botão ＋ e marque “Colocar na tabela do líder espiritual”, ' +
-        'ou a pré-definição “Tabela do líder espiritual”.</div>'
-      : '<div class="locked"><b>Tabela trancada para edição.</b> Só quem o Pastor nomeou edita.</div>');
-  document.querySelectorAll('[data-archive2]').forEach(function (b) {
-    b.onclick = function () { archiveItem(b.dataset.archive2, true); };
-  });
   $('archivedBox').innerHTML = arch.length
     ? '<h2 style="font-size:15px;margin-top:14px">Arquivados</h2>' + arch.map(function (it) {
         return '<div class="archrow"><span>' + esc(it.titulo) + '</span>' +
@@ -1237,7 +1198,6 @@ function renderTabela() {
     b.onclick = function () { archiveItem(b.dataset.restore, false); };
   });
 }
-
 function renderPhotos() {
   var day = S.semana[selectedDay];
   $('photoSummary').textContent = S.fotos.filter(function (f) { return f.data === day.data; }).length +
@@ -1506,7 +1466,6 @@ function renderPastor() {
 /* ---------- ações da tela ---------- */
 $('tribeToggle').onclick = function () { tribeOpen = !tribeOpen; renderTribes(); };
 $('projectToggle').onclick = function () { projectOpen = !projectOpen; renderProjects(); };
-$('tabelaToggle').onclick = function () { tabelaOpen = !tabelaOpen; renderTabela(); };
 $('rallyToggle').onclick = function () { rallyOpen = !rallyOpen; renderRally(); };
 $('photoToggle').onclick = function () { photoOpen = !photoOpen; renderPhotos(); };
 $('pastorToggle').onclick = function () { pastorOpen = !pastorOpen; renderPastor(); };
