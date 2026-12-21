@@ -181,6 +181,35 @@ input,select{width:100%;padding:13px;border-radius:13px;border:1px solid var(--b
   padding:9px 0;border-bottom:1px solid var(--border);font-size:13px}
 .restore{border:1px solid var(--accent);background:transparent;color:var(--accent);
   border-radius:999px;padding:6px 11px;font-weight:800;cursor:pointer;font:inherit}
+.archactions{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end;flex:0 0 auto}
+.deletebtn{border:1px solid var(--danger);background:transparent;color:#ff6b60;
+  border-radius:999px;padding:6px 11px;font-weight:800;cursor:pointer;font:inherit}
+/* Cabeça de tribo: nome vermelho + selo vermelho */
+.member.cabeca{border-color:var(--danger)}
+.member.cabeca b{color:#ff5252}
+.cabecabadge{display:inline-block;margin:4px 4px 0 0;background:var(--danger);color:#fff;
+  font-size:10.5px;font-weight:900;border-radius:999px;padding:3px 8px;line-height:1.3}
+.member .auth{font-size:9.5px}
+/* Ajuda (?) do Pastor */
+.headrow{display:flex;align-items:center;gap:8px}
+.headrow .tribehead{flex:1;min-width:0}
+.helpbtn{width:28px;height:28px;border-radius:50%;border:1.5px solid var(--danger);
+  background:transparent;color:#ff6b60;font-weight:900;font-size:15px;cursor:pointer;
+  flex:0 0 auto;display:flex;align-items:center;justify-content:center;font:inherit;padding:0}
+.helpbody{text-align:left;color:var(--muted);font-size:13.5px;line-height:1.55;max-height:62vh;overflow:auto}
+.helpbody p{margin:0 0 8px;color:var(--muted)}
+.helpbody ul{margin:0 0 8px;padding-left:18px}
+.helpbody li{margin:4px 0}
+.helpbody b{color:var(--ink)}
+/* Histórico agrupado */
+.histgroup{border:1px solid var(--border);border-radius:13px;padding:8px 11px;margin-top:8px;background:var(--surface)}
+.histgroup>summary{cursor:pointer;font-weight:900;font-size:13.5px;padding:2px 0}
+.histgroup .histgroup{background:var(--surface2)}
+.histgroup .logrow:last-child{border-bottom:0}
+.projbadge{display:inline-block;margin:5px 5px 0 0;border:1.5px solid var(--accent);
+  border-radius:999px;padding:3px 9px;font-size:11px;font-weight:900;line-height:1.35}
+.cabecawarn{margin-top:9px;border:1px solid var(--danger);background:var(--danger-bg);
+  border-radius:12px;padding:9px 11px;font-size:12.5px;line-height:1.45;font-weight:700}
 /* Modal, toast, loading */
 .overlay{display:none;position:fixed;inset:0;background:rgba(3,16,34,.62);z-index:50;
   align-items:center;justify-content:center;padding:18px}
@@ -324,7 +353,7 @@ input,select{width:100%;padding:13px;border-radius:13px;border:1px solid var(--b
   <!-- ======= ENTRADA ======= -->
   <div id="screen-entry">
     <div class="logo" id="logoIcon"></div>
-    <div class="sub">Reuniões da igreja, leitura da Bíblia e a tabela do líder espiritual — de segunda a domingo.</div>
+    <div class="sub">Reuniões da igreja, leitura da Bíblia e a Organização das Ovelhas — de segunda a domingo.</div>
 
     <div class="panel hidden" id="setupCard">
       <h2 style="text-align:center">Primeira vez por aqui</h2>
@@ -380,7 +409,7 @@ input,select{width:100%;padding:13px;border-radius:13px;border:1px solid var(--b
     <div class="panel topcard" id="topCard"></div>
 
     <div class="panel">
-      <div class="head"><h2>Semana</h2><span class="count">segunda a domingo</span></div>
+      <div class="head"><span style="display:flex;align-items:center;gap:8px;min-width:0"><h2 id="weekTitle">Semana</h2><button type="button" class="helpbtn hidden" data-help="semana" aria-label="Ajuda: Semana dos Jovens">?</button></span><span class="count" id="weekSub">segunda a domingo</span></div>
       <div class="week" id="week"></div>
       <h2 id="dayTitle"></h2>
       <div id="items"></div>
@@ -416,6 +445,7 @@ input,select{width:100%;padding:13px;border-radius:13px;border:1px solid var(--b
             <option value="tribo">Só a minha tribo</option>
             <option value="projeto">Só o meu projeto</option>
           </select>
+          <div id="addCabecaWarn" class="cabecawarn hidden">Como cabeça de tribo, essa missão vai só pra sua tribo.</div>
           <div id="addGroupRow" class="hidden">
             <label id="addGroupLabel">Qual?</label>
             <select id="addGroup"></select>
@@ -426,7 +456,7 @@ input,select{width:100%;padding:13px;border-radius:13px;border:1px solid var(--b
             <div class="detail">Todas marcadas = todo mundo vê. Ex.: reunião de organização, deixe só Linha de frente e Obreiros.</div>
           </div>
           <label class="checkrow hidden" id="addToTabelaRow">
-            <input type="checkbox" id="addToTabela"> Colocar na tabela do líder espiritual (para todos)
+            <input type="checkbox" id="addToTabela"> Colocar na Organização das Ovelhas (para todos)
           </label>
           <button class="main" id="addSave">Salvar no calendário</button>
         </div>
@@ -435,14 +465,14 @@ input,select{width:100%;padding:13px;border-radius:13px;border:1px solid var(--b
     </div>
 
     <div class="panel" id="rallyPanel">
-      <button class="tribehead" id="rallyToggle" aria-expanded="false">
+      <div class="headrow"><button class="tribehead" id="rallyToggle" aria-expanded="false">
         <span class="icon" id="rallyIcon"></span>
         <span class="meta"><span class="title">Rally</span>
         <span class="detail" id="rallySummary" style="display:block"></span></span>
         <span class="chev" id="rallyChev">⌄</span>
-      </button>
+      </button><button type="button" class="helpbtn hidden" data-help="rally" aria-label="Ajuda: Rally">?</button></div>
       <div class="tribebody" id="rallyBody">
-      <div class="detail">Campeonato das tribos. Só o Pastor lança os pontos.</div>
+      <div class="detail" id="rallySub">Campeonato das tribos. Só o Pastor lança os pontos.</div>
       <div id="rallyBox"></div>
       <div id="rallyHistory"></div>
       </div>
@@ -464,13 +494,34 @@ input,select{width:100%;padding:13px;border-radius:13px;border:1px solid var(--b
       </div>
     </div>
 
+    <div class="panel hidden" id="contactPanel">
+      <button class="tribehead" id="contactToggle" aria-expanded="false">
+        <span class="icon" id="contactIcon"></span>
+        <span class="meta"><span class="title">Adicionar contato</span>
+        <span class="detail" id="contactSummary" style="display:block">evangelização · toque para ver</span></span>
+        <span class="chev" id="contactChev">⌄</span>
+      </button>
+      <div class="tribebody" id="contactBody">
+        <div class="detail">Conheceu alguém na evangelização? Salve aqui que o Pastor já vê em Convidados / Contatos.</div>
+        <label>Nome</label>
+        <input id="contactName" placeholder="Ex.: Maria" autocomplete="off">
+        <label>Contato (WhatsApp/telefone)</label>
+        <input id="contactInfo" placeholder="Ex.: (19) 99999-9999" autocomplete="off">
+        <label>Endereço</label>
+        <input id="contactAddress" placeholder="Rua, número, bairro" autocomplete="off">
+        <label>Estado atual</label>
+        <input id="contactState" placeholder="Ex.: quer visita, já foi à igreja, pediu oração" autocomplete="off">
+        <button class="main" id="contactSave">Salvar contato</button>
+      </div>
+    </div>
+
     <div class="panel" id="tribePanel">
-      <button class="tribehead" id="tribeToggle" aria-expanded="false">
+      <div class="headrow"><button class="tribehead" id="tribeToggle" aria-expanded="false">
         <span class="icon" id="tribeIcon"></span>
         <span class="meta"><span class="title">Tribo</span>
         <span class="detail" id="tribeSummary" style="display:block"></span></span>
         <span class="chev" id="chev">⌄</span>
-      </button>
+      </button><button type="button" class="helpbtn hidden" data-help="tribo" aria-label="Ajuda: Tribo">?</button></div>
       <div class="tribebody" id="tribeBody">
         <div class="tribes" id="tribes"></div>
         <div class="members" id="members"></div>
@@ -485,12 +536,12 @@ input,select{width:100%;padding:13px;border-radius:13px;border:1px solid var(--b
     </div>
 
     <div class="panel" id="projectPanel">
-      <button class="tribehead" id="projectToggle" aria-expanded="false">
+      <div class="headrow"><button class="tribehead" id="projectToggle" aria-expanded="false">
         <span class="icon" id="projectIcon"></span>
         <span class="meta"><span class="title">Projetos</span>
         <span class="detail" id="projectSummary" style="display:block"></span></span>
         <span class="chev" id="projectChev">⌄</span>
-      </button>
+      </button><button type="button" class="helpbtn hidden" data-help="projetos" aria-label="Ajuda: Projetos">?</button></div>
       <div class="tribebody" id="projectBody">
         <div class="tribes" id="projects"></div>
         <div class="members" id="projectMembers"></div>
@@ -500,9 +551,9 @@ input,select{width:100%;padding:13px;border-radius:13px;border:1px solid var(--b
     </div>
 
     <div class="panel hidden" id="predefPanel">
-      <div class="head"><h2>Pré-definições</h2><span class="count">1 toque e já entra</span></div>
+      <div class="head"><span style="display:flex;align-items:center;gap:8px"><h2>Pré-definições</h2><button type="button" class="helpbtn hidden" data-help="predef" aria-label="Ajuda: Pré-definições">?</button></span><span class="count">1 toque e já entra</span></div>
       <div class="chips">
-        <button class="chip mainchip" data-preset="leader">Tabela do líder espiritual</button>
+        <button class="chip mainchip" data-preset="leader">Organização das Ovelhas</button>
         <button class="chip" data-preset="reading">Leitura diária</button>
         <button class="chip" data-preset="meeting">Reunião da igreja</button>
         <button class="chip" data-preset="sunday">Culto de domingo</button>
@@ -513,30 +564,39 @@ input,select{width:100%;padding:13px;border-radius:13px;border:1px solid var(--b
       <button class="tribehead" id="pastorToggle" aria-expanded="false">
         <span class="icon" id="pastorIcon"></span>
         <span class="meta"><span class="title">Área do Pastor</span>
-        <span class="detail" id="pastorSummary" style="display:block">tabela do líder, convites, categorias e relatório · toque para ver</span></span>
+        <span class="detail" id="pastorSummary" style="display:block">Organização das Ovelhas, convites, categorias e relatório · toque para ver</span></span>
         <span class="chev" id="pastorChev">⌄</span>
       </button>
       <div class="tribebody" id="pastorBody">
       <div class="subpanel" id="tabelaPastorPanel">
-        <button class="tribehead" id="tabelaPastorToggle" aria-expanded="false">
+        <div class="headrow"><button class="tribehead" id="tabelaPastorToggle" aria-expanded="false">
           <span class="icon" id="tabelaPastorIcon"></span>
-          <span class="meta"><span class="title">Tabela do líder espiritual</span>
+          <span class="meta"><span class="title">Organização das Ovelhas</span>
           <span class="detail" id="tabelaPastorSummary" style="display:block"></span></span>
           <span class="chev" id="tabelaPastorChev">⌄</span>
-        </button>
+        </button><button type="button" class="helpbtn hidden" data-help="organizacao" aria-label="Ajuda: Organização das Ovelhas">?</button></div>
         <div class="tribebody" id="tabelaPastorBody">
-          <div class="detail">O que o líder deixou para a semana. Só você, Pastor, vê este painel — os itens aparecem para todos na Semana. Segure um item para remover.</div>
+          <div class="detail"><b>organize o rebanho — reuniões, eventos e missões da semana.</b><br>Só você, Pastor, vê este painel — os itens aparecem para todos na Semana dos Jovens. Segure um item para remover.</div>
           <div id="tabelaPastorBox"></div>
         </div>
       </div>
-      <div id="inviteBox"></div>
+      <div class="subpanel" id="invitePanel">
+        <div class="head"><span style="display:flex;align-items:center;gap:8px"><h2 style="font-size:15px">Enviar link</h2>
+        <button type="button" class="helpbtn hidden" data-help="link" aria-label="Ajuda: Enviar link">?</button></span></div>
+        <button class="secondary" id="inviteToggle" aria-expanded="false">Enviar link</button>
+        <div class="tribebody" id="inviteBody">
+          <label>Escolha a tribo</label>
+          <select id="inviteTribeSelect"></select>
+          <div id="inviteDetail"></div>
+        </div>
+      </div>
       <div class="subpanel" id="categoriesPanel">
-        <button class="tribehead" id="categoriesToggle" aria-expanded="false">
+        <div class="headrow"><button class="tribehead" id="categoriesToggle" aria-expanded="false">
           <span class="icon" id="categoriesIcon"></span>
           <span class="meta"><span class="title">Jovens e categorias</span>
           <span class="detail" id="categoriesSummary" style="display:block"></span></span>
           <span class="chev" id="categoriesChev">⌄</span>
-        </button>
+        </button><button type="button" class="helpbtn hidden" data-help="categorias" aria-label="Ajuda: Jovens e categorias">?</button></div>
         <div class="tribebody" id="categoriesBody">
           <div class="detail">Toque nos quadradinhos para marcar. Evento restrito por categoria só aparece para quem tem a categoria.</div>
           <div id="categoryBox"></div>
@@ -544,14 +604,42 @@ input,select{width:100%;padding:13px;border-radius:13px;border:1px solid var(--b
       </div>
       <button class="secondary" id="downloadCsvBtn">Baixar planilha organizada (CSV)</button>
       <div class="note">A aba “Painel do Pastor” da planilha também fica atualizada para baixar e acompanhar.</div>
-      <h2 style="font-size:15px;margin-top:18px">Convidados (quem trouxe quem)</h2>
-      <div id="guestReportBox"></div>
-      <h2 style="font-size:15px;margin-top:18px">Projetos e membros</h2>
-      <div id="projectReportBox"></div>
-      <h2 style="font-size:15px;margin-top:18px">Quem mexeu na tabela</h2>
-      <div id="logBox"></div>
-      <h2 style="font-size:15px;margin-top:18px">Relatório da semana</h2>
-      <div id="reportBox"></div>
+            <div class="subpanel" id="guestsPanel">
+        <div class="headrow"><button class="tribehead" id="guestsToggle" aria-expanded="false">
+          <span class="icon" id="guestsIcon"></span>
+          <span class="meta"><span class="title">Convidados / Contatos</span>
+          <span class="detail" id="guestsSummary" style="display:block"></span></span>
+          <span class="chev" id="guestsChev">⌄</span>
+        </button><button type="button" class="helpbtn hidden" data-help="convidados" aria-label="Ajuda: Convidados / Contatos">?</button></div>
+        <div class="tribebody" id="guestsBody"><div id="guestReportBox"></div></div>
+      </div>
+            <div class="subpanel" id="projectReportPanel">
+        <div class="headrow"><button class="tribehead" id="projectReportToggle" aria-expanded="false">
+          <span class="icon" id="projectReportIcon"></span>
+          <span class="meta"><span class="title">Projetos e membros</span>
+          <span class="detail" id="projectReportSummary" style="display:block"></span></span>
+          <span class="chev" id="projectReportChev">⌄</span>
+        </button><button type="button" class="helpbtn hidden" data-help="projetosMembros" aria-label="Ajuda: Projetos e membros">?</button></div>
+        <div class="tribebody" id="projectReportBody"><div id="projectReportBox"></div></div>
+      </div>
+            <div class="subpanel" id="logPanel">
+        <div class="headrow"><button class="tribehead" id="logToggle" aria-expanded="false">
+          <span class="icon" id="logIcon"></span>
+          <span class="meta"><span class="title">Histórico</span>
+          <span class="detail" id="logSummary" style="display:block"></span></span>
+          <span class="chev" id="logChev">⌄</span>
+        </button><button type="button" class="helpbtn hidden" data-help="historico" aria-label="Ajuda: Histórico">?</button></div>
+        <div class="tribebody" id="logBody"><div id="logBox"></div></div>
+      </div>
+            <div class="subpanel" id="reportPanel">
+        <div class="headrow"><button class="tribehead" id="reportToggle" aria-expanded="false">
+          <span class="icon" id="reportIcon"></span>
+          <span class="meta"><span class="title">Relatório da semana</span>
+          <span class="detail" id="reportSummary" style="display:block"></span></span>
+          <span class="chev" id="reportChev">⌄</span>
+        </button><button type="button" class="helpbtn hidden" data-help="relatorio" aria-label="Ajuda: Relatório da semana">?</button></div>
+        <div class="tribebody" id="reportBody"><div id="reportBox"></div></div>
+      </div>
           </div>
     </div>
 
@@ -565,6 +653,11 @@ input,select{width:100%;padding:13px;border-radius:13px;border:1px solid var(--b
   <button class="keep" id="modalKeep"></button>
   <button class="archbtn hidden" id="modalArchive">Arquivar em vez de remover</button>
   <button class="remove hidden" id="modalRemove"></button>
+</div></div>
+<div class="overlay" id="helpOverlay"><div class="modal">
+  <h3 id="helpTitle"></h3>
+  <div class="helpbody" id="helpBody"></div>
+  <button class="keep" id="helpClose" style="margin-top:12px">Entendi</button>
 </div></div>
 <div class="toast" id="toast"></div>
 <div class="loading" id="loading"><div class="spin"></div></div>
@@ -593,6 +686,11 @@ document.getElementById('photoIcon').innerHTML = ICONS.camera;
 document.getElementById('pastorIcon').innerHTML = ICONS.sheep;
 document.getElementById('tabelaPastorIcon').innerHTML = ICONS.book;
 document.getElementById('categoriesIcon').innerHTML = ICONS.people;
+document.getElementById('contactIcon').innerHTML = ICONS.people;
+document.getElementById('guestsIcon').innerHTML = ICONS.people;
+document.getElementById('projectReportIcon').innerHTML = ICONS.camera;
+document.getElementById('logIcon').innerHTML = ICONS.book;
+document.getElementById('reportIcon').innerHTML = ICONS.book;
 document.querySelectorAll('[data-icon]').forEach(function (el) { el.innerHTML = ICONS[el.dataset.icon]; });
 
 var $ = function (id) { return document.getElementById(id); };
@@ -656,6 +754,10 @@ var photoOpen = false;
 var pastorOpen = false;
 var tabelaPastorOpen = false; // tabela do líder: painel só dentro da Área do Pastor
 var categoriesOpen = false; // jovens e categorias: aba minimizada na Área do Pastor
+var contactOpen = false;    // Adicionar contato (jovem): minimizado
+var inviteOpen = false;     // Enviar link (Pastor): minimizado
+var selectedInviteTribeId = '';
+var guestsOpen = false, projectReportOpen = false, logOpen = false, reportOpen = false;
 var guestDraft = {};
 var addKind = 'reuniao';
 
@@ -842,6 +944,27 @@ var CATEGORIAS = [
   { id: 'batizado', nome: 'Batizado com o Espírito Santo', curto: 'Batizado' },
   { id: 'obreiro', nome: 'Obreiros', curto: 'Obreiros' }
 ];
+/* Os 9 projetos oficiais da FJU: cor própria + slogan (casam pelo nome,
+   sem acento/caixa e ignorando o prefixo "Projeto "). */
+var PROJETOS_FJU = [
+  { nome: 'Mídia', cor: '#2f5aa0', clara: '#8fb8ec', selTexto: '#ffffff', slogan: 'A voz da FJU' },
+  { nome: 'Cultura', cor: '#f2c200', clara: '#ffd94d', selTexto: '#071a33', slogan: 'A arte de salvar' },
+  { nome: 'Esportes', cor: '#1e8449', clara: '#6fce8e', selTexto: '#ffffff', slogan: 'Nascidos para vencer' },
+  { nome: 'Universitários', cor: '#e53935', clara: '#ff8a80', selTexto: '#ffffff', slogan: 'Formando jovens visionários' },
+  { nome: 'Help', cor: '#90a4ae', clara: '#cfd8dc', selTexto: '#071a33', slogan: 'Não te julgo, te ajudo' },
+  { nome: 'Arcanjos', cor: '#29b6f6', clara: '#81d4fa', selTexto: '#071a33', slogan: 'Sem limites para resgatar' },
+  { nome: 'Atalaia', cor: '#c62828', clara: '#ffab91', selTexto: '#ffffff', slogan: 'Juntos e misturados' },
+  { nome: 'Uniforça', cor: '#d9a441', clara: '#ffd54f', selTexto: '#071a33', slogan: 'Unidos somos mais fortes' },
+  { nome: 'Assistentes', cor: '#ec407a', clara: '#f8bbd0', selTexto: '#ffffff', slogan: 'Sempre prontas para ajudar' }
+];
+function normNome(nome) {
+  return String(nome || '').toLowerCase().normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '').replace(/^projeto\s+/, '').trim();
+}
+function projetoOficial(nome) {
+  var k = normNome(nome);
+  return PROJETOS_FJU.find(function (x) { return normNome(x.nome) === k; }) || null;
+}
 function catBadges(cats) {
   return (cats || []).map(function (id) {
     var c = CATEGORIAS.find(function (x) { return x.id === id; });
@@ -849,6 +972,98 @@ function catBadges(cats) {
   }).join('');
 }
 function isPastor() { return S && S.me.tipo === 'pastor'; }
+/* Ajuda (?) das áreas de organização — só o Pastor vê os botões. */
+var HELP = {
+  semana: { titulo: 'Semana dos Jovens', corpo:
+    '<p>Aqui você organiza a semana de suas ovelhas, de segunda a domingo.</p><ul>' +
+    '<li>Toque num dia para ver o que tem nele: reuniões, leitura, meditação e missões.</li>' +
+    '<li>Os quadradinhos são os itens do dia; a reunião da igreja fica no cartão largo, embaixo.</li>' +
+    '<li>Toque em <b>＋ Adicionar</b> para criar reunião, leitura ou outra coisa, escolhendo quem pode ver (todos, uma tribo, um projeto ou por categoria).</li>' +
+    '<li>Marcando <b>“Colocar na Organização das Ovelhas (para todos)”</b>, o item entra na organização oficial e aparece para todo mundo.</li>' +
+    '<li><b>Segure</b> um item por 1 segundo para remover. Item da Organização pode ser arquivado em vez de removido — ele vai para <b>Ideias arquivadas</b>, logo abaixo dos itens do dia.</li></ul>' +
+    '<p><b>Dica:</b> monte a semana uma vez na Organização das Ovelhas e use o ＋ só para eventos soltos. O que você faz aqui vale para todos os jovens.</p>' },
+  rally: { titulo: 'Rally', corpo:
+    '<p>organize a pontuação atual do Rally: o campeonato das tribos.</p><ul>' +
+    '<li>Em cada tribo, toque em <b>+1000</b>, <b>+100</b> ou <b>−100</b> para lançar pontos na hora.</li>' +
+    '<li>Em <b>Outro valor</b> você lança qualquer quantidade e pode escrever o motivo (ex.: “trouxe 3 convidados”).</li>' +
+    '<li>O ranking muda na hora para todo mundo, e os <b>Lançamentos do Rally</b> ficam registrados aqui embaixo.</li>' +
+    '<li>Só o Pastor lança pontos; os jovens só acompanham a posição da tribo deles.</li></ul>' +
+    '<p><b>Dica:</b> escreva o motivo nos lançamentos grandes — depois ninguém discute de onde vieram os pontos, e o CSV sai com tudo organizado.</p>' },
+  tribo: { titulo: 'Tribo', corpo:
+    '<p>As tribos da igreja e quem faz parte de cada uma.</p><ul>' +
+    '<li>Toque no nome da tribo para ver os jovens dela. Adicione jovem pelo campo embaixo da lista.</li>' +
+    '<li><b>Dois cliques no nome</b> de um jovem nomeia ele <b>cabeça de tribo</b>: o nome fica <b>vermelho</b>, com o selo “Cabeça de tribo”. Dois cliques de novo remove.</li>' +
+    '<li>O cabeça de tribo é autorizado a editar, mas <b>as missões que ele cria valem só para a tribo dele</b> — ele não mexe na semana das outras tribos.</li>' +
+    '<li>Cabeça de tribo é diferente de <b>categoria da igreja</b> (Jovem firme, Linha de frente etc.): categoria você marca em “Jovens e categorias”, na Área do Pastor.</li>' +
+    '<li><b>Segure</b> um jovem ou uma tribo para remover. Um jovem não fica em duas tribos.</li>' +
+    '<li>Crie tribo nova no campo “Nova tribo”; o link de convite dela você manda em <b>Enviar link</b>, na Área do Pastor.</li></ul>' +
+    '<p><b>Dica:</b> nomeie um cabeça por tribo para cuidar das missões daquela tribo sem você precisar fazer tudo.</p>' },
+  projetos: { titulo: 'Projetos', corpo:
+    '<p>Projetos são como tribos de serviço (ex.: Mídia, Som, Recepção). A pessoa fica na tribo dela <b>e</b> num projeto ao mesmo tempo.</p><ul>' +
+    '<li>Os <b>9 projetos oficiais da FJU</b> (Mídia, Cultura, Esportes, Universitários, Help, Arcanjos, Atalaia, Uniforça e Assistentes) aparecem como botões rápidos: 1 toque cria, já com a cor e o slogan do projeto. Projeto que já existe não aparece de novo.</li>' +
+    '<li>Projeto personalizado continua: crie no campo “Novo projeto” e toque nele para ver os membros.</li>' +
+    '<li><b>Dois cliques no nome</b> nomeia o <b>líder do projeto</b> — ele adiciona pessoas e cria eventos só do projeto.</li>' +
+    '<li>Evento marcado “Só o meu projeto” só aparece para quem é do projeto.</li>' +
+    '<li><b>Segure</b> um projeto ou uma pessoa para remover (a pessoa continua na tribo dela).</li></ul>' +
+    '<p><b>Dica:</b> use projeto para reunião de equipe sem poluir a semana de quem não é da equipe.</p>' },
+  predef: { titulo: 'Pré-definições', corpo:
+    '<p>Modelos prontos: 1 toque e já entra na semana.</p><ul>' +
+    '<li><b>Organização das Ovelhas</b>: monta a semana oficial do líder (reuniões, leitura e meditação nos dias certos) para todos.</li>' +
+    '<li><b>Leitura diária</b>, <b>Reunião da igreja</b> e <b>Culto de domingo</b>: entram como compromisso no dia escolhido.</li></ul>' +
+    '<p><b>Dica:</b> no começo da semana, toque em Organização das Ovelhas uma vez e depois só ajuste o que mudar. Não toque duas vezes no mesmo modelo para não duplicar.</p>' },
+  organizacao: { titulo: 'Organização das Ovelhas', corpo:
+    '<p>organize o rebanho — reuniões, eventos e missões da semana. É a organização oficial: tudo que está aqui aparece na Semana de <b>todos</b> os jovens.</p><ul>' +
+    '<li>Só você, Pastor, vê este painel; os jovens veem os itens na Semana deles e marcam presença.</li>' +
+    '<li>Para adicionar item aqui: use as <b>Pré-definições</b> ou o botão <b>＋</b> marcando “Colocar na Organização das Ovelhas (para todos)”.</li>' +
+    '<li><b>Arquivar</b> tira o item da Semana sem apagar: ele fica em <b>Ideias arquivadas</b> e dá para restaurar quando quiser usar de novo.</li>' +
+    '<li><b>Segure</b> um item para remover de vez. Atenção: o que você faz aqui implica em tudo — some para todo mundo.</li></ul>' +
+    '<p><b>Dica:</b> arquive em vez de excluir as ideias que podem voltar (ex.: jejum, vigília). Exclua de vez só o que foi erro.</p>' },
+  link: { titulo: 'Enviar link', corpo:
+    '<p>O link de convite é a porta de entrada: quem abre entra direto na tribo certa, só colocando o nome — sem e-mail e sem senha.</p><ul>' +
+    '<li>Toque em <b>Enviar link</b>, escolha a tribo e aparece só o link dela.</li>' +
+    '<li><b>Copiar</b> copia o link; <b>Enviar no WhatsApp</b> já abre a conversa com a mensagem pronta.</li>' +
+    '<li><b>Gerar um link novo</b> invalida o antigo na hora (quem já entrou continua dentro). Use se o link vazar para quem não devia.</li>' +
+    '<li><b>Renomear tribo</b> muda o nome da tribo em todo o aplicativo.</li></ul>' +
+    '<p><b>Dica:</b> mande o link no grupo da tribo e peça para adicionarem à tela inicial — vira ícone igual aplicativo baixado.</p>' },
+  categorias: { titulo: 'Jovens e categorias', corpo:
+    '<p>As categorias da igreja de cada jovem: <b>Jovem firme</b>, <b>Linha de frente</b>, <b>Batizado com o Espírito Santo</b> e <b>Obreiros</b>.</p><ul>' +
+    '<li>Toque nos quadradinhos para marcar ou desmarcar. Salva sozinho, na hora.</li>' +
+    '<li>Evento restrito por categoria (criado no botão ＋) só aparece para quem tem a categoria marcada.</li>' +
+    '<li>Categoria é da igreja e quem marca é você, Pastor. Não confunda com <b>cabeça de tribo</b> (nome vermelho, na seção Tribo).</li></ul>' +
+    '<p><b>Dica:</b> reunião de organização? Crie no ＋ deixando só Linha de frente e Obreiros — os outros nem veem.</p>' },
+  convidados: { titulo: 'Convidados / Contatos', corpo:
+    '<p>Quem trouxe quem — e os contatos da evangelização.</p><ul>' +
+    '<li>Quando o jovem marca presença na reunião e registra “Trouxe alguém?”, o convidado aparece aqui com quem trouxe e os dias que veio.</li>' +
+    '<li>Contato salvo pelo jovem em <b>Adicionar contato</b> (evangelização) também cai aqui, com contato, endereço e estado atual quando ele preencher.</li>' +
+    '<li>Use o <b>estado atual</b> (ex.: “quer visita”, “pediu oração”) para saber quem acompanhar primeiro.</li></ul>' +
+    '<p><b>Dica:</b> baixe o CSV de vez em quando: os convidados/contatos saem organizados com telefone e endereço para a visita.</p>' },
+  projetosMembros: { titulo: 'Projetos e membros', corpo:
+    '<p>Resumo de todos os projetos e quem faz parte de cada um, com o líder marcado.</p><ul>' +
+    '<li>Para criar projeto, adicionar pessoa ou trocar o líder, use a seção <b>Projetos</b> (fora da Área do Pastor).</li>' +
+    '<li>Aqui é só para você enxergar o todo de uma vez: quem está servindo onde.</li></ul>' +
+    '<p><b>Dica:</b> jovem em nenhum projeto é candidato a ser chamado para servir — cruze com as categorias em “Jovens e categorias”.</p>' },
+  historico: { titulo: 'Histórico', corpo:
+    '<p>Tudo que foi mexido na organização, agrupado para você achar rápido:</p><ul>' +
+    '<li><b>Pastor</b>: o que você mesmo fez.</li>' +
+    '<li><b>Por tribo</b>: o que cada cabeça de tribo fez na tribo dele.</li>' +
+    '<li><b>Por projeto</b>: o que os líderes fizeram nos projetos.</li>' +
+    '<li><b>Geral</b>: registros antigos, de antes dessa organização.</li></ul>' +
+    '<p>Toque num grupo para abrir. Um mesmo registro pode aparecer no grupo da tribo e no do projeto.</p>' +
+    '<p><b>Dica:</b> sumiu algum item da Semana? Olhe aqui quem removeu ou arquivou, e quando.</p>' },
+  relatorio: { titulo: 'Relatório da semana', corpo:
+    '<p>Como cada jovem está na semana: reuniões que veio, leitura da Bíblia e meditação, dia a dia.</p><ul>' +
+    '<li>Reuniões mostram “veio ✓” ou “faltou”, com o total (ex.: 2 de 3).</li>' +
+    '<li>Leitura e meditação contam os dias marcados, de 7.</li>' +
+    '<li>Também mostra tribo, projetos e categorias de cada um.</li>' +
+    '<li>O botão <b>Baixar planilha organizada (CSV)</b> baixa tudo isso — jovens por tribo, convidados/contatos e Rally — para abrir no Excel ou no Google Sheets.</li></ul>' +
+    '<p><b>Dica:</b> quem está com leitura e reuniões baixas é quem precisa de uma ligação ou visita nesta semana.</p>' }
+};
+function openHelp(key) {
+  var h = HELP[key]; if (!h) return;
+  $('helpTitle').textContent = h.titulo;
+  $('helpBody').innerHTML = h.corpo;
+  $('helpOverlay').classList.add('open');
+}
 function canEdit() { return !!(S && S.me.autorizado); }
 function dayItems(dayIdx) {
   var items = [];
@@ -868,7 +1083,14 @@ function render() {
   if (!S) return;
   $('whoLabel').textContent = isPastor()
     ? S.me.nome + ' · Pastor'
-    : S.me.nome + (canEdit() ? ' · autorizado(a) a editar a tabela' : '');
+    : S.me.nome + (canEdit() ? ' · Cabeça de tribo · autorizado(a) a editar' : '');
+  $('weekTitle').textContent = isPastor() ? 'Semana dos Jovens' : 'Semana';
+  $('weekSub').textContent = isPastor() ? 'organize a semana de suas ovelhas' : 'segunda a domingo';
+  document.querySelectorAll('.helpbtn').forEach(function (b) {
+    b.classList.toggle('hidden', !isPastor());
+  });
+  $('contactPanel').classList.toggle('hidden', isPastor());
+  renderContact();
   renderTop();
   var souLider = (S.projetos || []).some(function (pr) { return pr.souLider; });
   $('tribePanel').classList.toggle('hidden', !isPastor());
@@ -938,12 +1160,18 @@ function renderTop() {
       var c = CATEGORIAS.find(function (x) { return x.id === id; });
       return c ? c.nome : '';
     }).filter(Boolean);
-    (S.projetos || []).forEach(function (pr) {
-      if (pr.souLider) sou.push('Líder do projeto ' + pr.nome);
-      else if (pr.souMembro) sou.push('Projeto ' + pr.nome);
-    });
+    var projBadges = (S.projetos || []).filter(function (pr) { return pr.souLider || pr.souMembro; })
+      .map(function (pr) {
+        var of = projetoOficial(pr.nome);
+        var rotulo = (pr.souLider ? 'Líder · ' : '') + 'Projeto ' + pr.nome +
+          (of ? ' — ' + of.slogan : '');
+        return '<span class="projbadge"' + (of
+          ? ' style="border-color:' + of.cor + ';color:' + of.clara + '"' : '') + '>' +
+          esc(rotulo) + '</span>';
+      }).join('');
+    if (canEdit()) sou.push('Cabeça de tribo');
     if (canEdit() && !sou.some(function (x) { return x.indexOf('Líder') === 0; })) {
-      sou.push('Autorizado(a) a editar a tabela');
+      sou.push('Autorizado(a) a editar');
     }
     var ident = triboIdent(tribe ? tribe.nome : '');
     $('topCard').style.borderColor = ident.cor;
@@ -953,12 +1181,21 @@ function renderTop() {
       '<div class="tmeta" style="color:' + ident.clara + '">' + esc(tribe ? tribe.nome : 'Sem tribo ainda') +
       (sou.length ? ' · ' + esc(sou.join(' · ')) : '') +
       (rankTxt ? '<br>Sua tribo está em <b>' + esc(rankTxt) + '</b>' : '') + '</div>' +
+      (projBadges ? '<div style="position:relative;z-index:1">' + projBadges + '</div>' : '') +
       '<button class="rallycta" id="rallyCta">🏆 Acompanhe o Rally</button>';
   }
   $('rallyCta').onclick = function () {
     rallyOpen = true; renderRally();
     $('rallyPanel').scrollIntoView({ behavior: 'smooth', block: 'start' });
   };
+}
+
+function renderContact() {
+  $('contactBody').classList.toggle('open', contactOpen);
+  $('contactChev').classList.toggle('open', contactOpen);
+  $('contactToggle').setAttribute('aria-expanded', contactOpen ? 'true' : 'false');
+  $('contactSummary').textContent = 'evangelização · ' +
+    (contactOpen ? 'toque para minimizar' : 'toque para ver');
 }
 
 function renderTribes() {
@@ -997,11 +1234,13 @@ function renderTribes() {
   var tribe = S.tribos.find(function (t) { return t.id === selectedTribeId; });
   $('members').innerHTML = tribe && tribe.membros.length
     ? tribe.membros.map(function (m) {
-        return '<div class="member' + (m.duplicado ? ' dup' : '') + '" data-member="' + esc(m.id) + '">' +
+        return '<div class="member' + (m.duplicado ? ' dup' : '') + (m.autorizado ? ' cabeca' : '') +
+          '" data-member="' + esc(m.id) + '">' +
           '<span class="avatar">' + esc(m.nome.trim().charAt(0).toUpperCase()) + '</span>' +
           '<span><b>' + esc(m.nome) + '</b><small>' +
           (m.duplicado ? 'Também está em outra tribo' : esc(tribe.nome)) + '</small>' +
-          (m.autorizado ? '<span class="auth">Autorizado a editar a tabela</span>' : '') +
+          (m.autorizado ? '<span class="cabecabadge">Cabeça de tribo</span>' +
+            '<span class="auth">Autorizado a editar a tabela</span>' : '') +
           catBadges(m.categorias) +
           '</span></div>';
       }).join('')
@@ -1013,14 +1252,14 @@ function renderTribes() {
     doubleTap(el, function () {
       if (!isPastor()) {
         toast(m.autorizado
-          ? m.nome + ' é autorizado(a) a editar a tabela — nomeado(a) pelo Pastor.'
-          : m.nome + ' não é autorizado(a) a editar a tabela. Só quem o Pastor nomeou pode.');
+          ? m.nome + ' é cabeça de tribo (nome vermelho), nomeado(a) pelo Pastor. As missões dele(a) valem só pra tribo dele(a).'
+          : m.nome + ' não é cabeça de tribo. Só quem o Pastor nomeou pode editar.');
         return;
       }
       run('apiToggleAuthorization', token, m.id).then(function (st) {
         toast(m.autorizado
-          ? 'Autorização de ' + m.nome + ' removida.'
-          : m.nome + ' agora está autorizado(a) a editar a tabela.');
+          ? m.nome + ' não é mais cabeça de tribo.'
+          : m.nome + ' agora é cabeça de tribo (nome vermelho). As missões dele(a) valem só pra tribo dele(a).');
         refresh(st);
       }).catch(function () {});
     });
@@ -1058,8 +1297,10 @@ function renderTribes() {
   }
 
   $('tribeHint').innerHTML = isPastor()
-    ? 'Pastor: <b>clique duas vezes no nome</b> da pessoa para nomear como ' +
-      '<b>autorizado a editar a tabela</b>. Segure um jovem ou uma tribo para remover.'
+    ? 'Pastor: <b>dois cliques no nome</b> nomeia o <b>cabeça de tribo</b> (nome <b>vermelho</b>); ' +
+      'dois cliques de novo remove. As <b>missões do cabeça valem só pra tribo dele</b>. ' +
+      'Autorizado é diferente de <b>categoria da igreja</b> (Jovem firme, Linha de frente...), que você marca na Área do Pastor. ' +
+      'Segure um jovem ou uma tribo para remover.'
     : 'Segure o seu nome para sair da tribo.';
 }
 
@@ -1084,8 +1325,12 @@ function renderProjects() {
     selectedProjectId = (mine && mine.id) || (projetos[0] && projetos[0].id) || '';
   }
   $('projects').innerHTML = projetos.map(function (pr) {
-    return '<button class="tribe' + (pr.id === selectedProjectId ? ' sel' : '') +
-      '" data-project="' + esc(pr.id) + '">' + esc(pr.nome) + ' · ' + pr.membros.length + '</button>';
+    var of = projetoOficial(pr.nome), sel = pr.id === selectedProjectId;
+    var estilo = of ? ' style="border-color:' + of.cor + ';color:' +
+      (sel ? of.selTexto : of.clara) + (sel ? ';background:' + of.cor : '') + '"' : '';
+    return '<button class="tribe' + (sel ? ' sel' : '') + '"' + estilo +
+      (of ? ' title="' + esc(of.slogan) + '"' : '') +
+      ' data-project="' + esc(pr.id) + '">' + esc(pr.nome) + ' · ' + pr.membros.length + '</button>';
   }).join('') || '<span class="detail">Nenhum projeto ainda.</span>';
   document.querySelectorAll('[data-project]').forEach(function (b) {
     var id = b.dataset.project;
@@ -1107,7 +1352,12 @@ function renderProjects() {
     }
   });
   var pr = projetos.find(function (x) { return x.id === selectedProjectId; });
-  $('projectMembers').innerHTML = pr && pr.membros.length
+  var prOf = pr ? projetoOficial(pr.nome) : null;
+  var prSlogan = prOf
+    ? '<div class="detail" style="grid-column:1/-1;color:' + prOf.clara + '">' +
+      '<b>Projeto ' + esc(pr.nome) + '</b> · ' + esc(prOf.slogan) + '</div>'
+    : '';
+  $('projectMembers').innerHTML = prSlogan + (pr && pr.membros.length
     ? pr.membros.map(function (m) {
         return '<div class="member" data-pmember="' + esc(m.id) + '">' +
           '<span class="avatar">' + esc(m.nome.trim().charAt(0).toUpperCase()) + '</span>' +
@@ -1117,7 +1367,7 @@ function renderProjects() {
           catBadges(m.categorias) +
           '</span></div>';
       }).join('')
-    : '<span class="detail">' + (pr ? 'Ninguém neste projeto ainda.' : 'O Pastor cria os projetos (ex.: Mídia).') + '</span>';
+    : '<span class="detail">' + (pr ? 'Ninguém neste projeto ainda.' : 'O Pastor cria os projetos (ex.: Mídia).') + '</span>');
   if (pr) {
     document.querySelectorAll('[data-pmember]').forEach(function (el) {
       var m = pr.membros.find(function (x) { return x.id === el.dataset.pmember; });
@@ -1130,7 +1380,7 @@ function renderProjects() {
         }
         if (m.lider) { toast(m.nome + ' já é o líder do projeto ' + pr.nome + '.'); return; }
         run('apiSetProjectLeader', token, pr.id, m.id).then(function (st) {
-          toast(m.nome + ' agora é líder do projeto ' + pr.nome + ' e pode editar a tabela.');
+          toast(m.nome + ' agora é líder do projeto ' + pr.nome + ' e pode editar a organização do projeto.');
           refresh(st);
         }).catch(function () {});
       });
@@ -1165,7 +1415,19 @@ function renderProjects() {
       : '<p class="hint">Todo mundo já está neste projeto.</p>';
   }
   if (isPastor()) {
-    actions += '<div class="addrow"><input id="newProjectName" placeholder="Nome do novo projeto (ex.: Mídia)">' +
+    var existentes = projetos.map(function (x) { return normNome(x.nome); });
+    var oficiais = PROJETOS_FJU.filter(function (of) {
+      return existentes.indexOf(normNome(of.nome)) < 0;
+    });
+    if (oficiais.length) {
+      actions += '<p class="hint" style="text-align:left;margin-top:12px">Projetos oficiais da FJU — 1 toque cria:</p>' +
+        '<div class="tribes" style="margin:7px 0 0">' + oficiais.map(function (of) {
+          return '<button class="tribe" data-new-oficial="' + esc(of.nome) + '"' +
+            ' style="border-color:' + of.cor + ';color:' + of.clara + '"' +
+            ' title="' + esc(of.slogan) + '">' + esc(of.nome) + '</button>';
+        }).join('') + '</div>';
+    }
+    actions += '<div class="addrow"><input id="newProjectName" placeholder="Ou projeto personalizado (ex.: Recepção)">' +
       '<button class="addbtn" id="newProjectBtn">＋ Novo projeto</button></div>';
   }
   $('projectActions').innerHTML = actions;
@@ -1175,6 +1437,16 @@ function renderProjects() {
       toast('Pessoa adicionada no projeto ' + pr.nome + '.'); refresh(st);
     }).catch(function () {});
   };
+  document.querySelectorAll('[data-new-oficial]').forEach(function (b) {
+    b.onclick = function () {
+      var of = projetoOficial(b.dataset.newOficial);
+      run('apiCreateProject', token, b.dataset.newOficial).then(function (st) {
+        toast('Projeto ' + b.dataset.newOficial + ' criado' + (of ? ' — ' + of.slogan + '.' : '.') +
+          ' Adicione as pessoas e nomeie o líder com dois cliques no nome.');
+        projectOpen = true; refresh(st);
+      }).catch(function () {});
+    };
+  });
   var newBtn = $('newProjectBtn');
   if (newBtn) newBtn.onclick = function () {
     run('apiCreateProject', token, $('newProjectName').value).then(function (st) {
@@ -1183,7 +1455,7 @@ function renderProjects() {
     }).catch(function () {});
   };
   $('projectHint').innerHTML = isPastor()
-    ? 'Pastor: <b>dois cliques no nome</b> nomeia o <b>líder do projeto</b> (ele também edita a tabela). ' +
+    ? 'Pastor: <b>dois cliques no nome</b> nomeia o <b>líder do projeto</b> (ele também edita a organização do projeto). ' +
       'Segure um projeto ou uma pessoa para remover. A pessoa pode estar numa tribo <b>e</b> num projeto.'
     : 'Projeto é como uma tribo de serviço (ex.: Mídia). Evento só do projeto só aparece pra quem é dele. ' +
       'Você pode estar numa tribo <b>e</b> num projeto ao mesmo tempo.';
@@ -1211,7 +1483,12 @@ function renderWeek() {
     return (x.src === 'tabela' ? ''
       : it.visibilidade === 'todos' ? '<span class="tag">Todos</span>'
       : it.visibilidade === 'tribo' ? '<span class="tag">Só ' + esc(it.grupoNome) + '</span>'
-      : it.visibilidade === 'projeto' ? '<span class="tag">Só projeto ' + esc(it.grupoNome) + '</span>' : '') +
+      : it.visibilidade === 'projeto' ? (function () {
+          var of = projetoOficial(it.grupoNome);
+          return '<span class="tag"' + (of
+            ? ' style="border-color:' + of.cor + ';color:' + of.clara + '"' : '') +
+            '>Só projeto ' + esc(it.grupoNome) + '</span>';
+        })() : '') +
     ((it.categoriasNomes && it.categoriasNomes.length)
       ? '<span class="tag">Só ' + esc(it.categoriasNomes.join(' · ')) + '</span>' : '');
   }
@@ -1313,12 +1590,13 @@ function renderWeek() {
     var parts = el.dataset.item.split(':');
     longPress(el, function () { holdItem(parts[0], parts[1]); });
   });
-  $('addToTabelaRow').classList.toggle('hidden', !canEdit());
+  $('addToTabelaRow').classList.toggle('hidden', !isPastor());
+  if (typeof syncCabecaWarn === 'function') syncCabecaWarn();
 }
 
 function archiveItem(id, arquivar) {
   run('apiArchiveTabelaItem', token, id, arquivar).then(function (st) {
-    toast(arquivar ? 'Arquivado. Dá pra restaurar em Arquivados, na Semana.' : 'Restaurado para a Semana.');
+    toast(arquivar ? 'Arquivado. Dá pra restaurar em Ideias arquivadas, na Semana.' : 'Restaurado para a Semana.');
     refresh(st);
   }).catch(function () {});
 }
@@ -1328,17 +1606,17 @@ function holdItem(src, id) {
     var it = S.tabela.find(function (x) { return x.id === id; });
     if (!it) return;
     openModal({
-      title: 'Remover da tabela?',
+      title: 'Remover da Organização das Ovelhas?',
       name: it.titulo,
       text: 'Tem certeza? Recomendamos que você siga a tabela do seu líder espiritual.' +
         (canEdit() ? ' Se preferir, arquive esta opção em vez de remover.'
                    : ' Você pode arquivar esta opção em vez de remover.'),
-      keep: 'Manter na tabela',
+      keep: 'Manter na Organização',
       archive: function () { archiveItem(id, true); },
       remove: canEdit() ? 'Remover mesmo assim' : '',
       action: canEdit() ? function () {
         run('apiRemoveTabelaItem', token, id).then(function (st) {
-          toast('Removido da tabela. O líder vê isso no histórico.');
+          toast('Removido da Organização das Ovelhas. Fica registrado no Histórico.');
           refresh(st);
         }).catch(function () {});
       } : null
@@ -1369,14 +1647,38 @@ function holdItem(src, id) {
 function renderArchived() {
   // Sem seção da tabela: itens aparecem na Semana; aqui só restaurar arquivados.
   var arch = S.tabela.filter(function (it) { return it.arquivado; });
+  var podeExcluir = canEdit() || isPastor();
   $('archivedBox').innerHTML = arch.length
-    ? '<h2 style="font-size:15px;margin-top:14px">Arquivados</h2>' + arch.map(function (it) {
+    ? '<h2 style="font-size:15px;margin-top:14px">Ideias arquivadas</h2>' + arch.map(function (it) {
         return '<div class="archrow"><span>' + esc(it.titulo) + '</span>' +
-          '<button class="restore" data-restore="' + esc(it.id) + '">Restaurar</button></div>';
+          '<span class="archactions">' +
+          '<button class="restore" data-restore="' + esc(it.id) + '">Restaurar</button>' +
+          (podeExcluir
+            ? '<button class="deletebtn" data-delete-arch="' + esc(it.id) +
+              '" data-name="' + esc(it.titulo) + '">Excluir de vez</button>'
+            : '') +
+          '</span></div>';
       }).join('')
     : '';
   document.querySelectorAll('[data-restore]').forEach(function (b) {
     b.onclick = function () { archiveItem(b.dataset.restore, false); };
+  });
+  document.querySelectorAll('[data-delete-arch]').forEach(function (b) {
+    b.onclick = function () {
+      openModal({
+        title: 'Excluir de vez?',
+        name: b.dataset.name,
+        text: 'Isso apaga para todo mundo e não dá pra restaurar. ' +
+          'O que o Pastor faz aqui implica em tudo: some da Semana de todos os jovens.',
+        keep: 'Manter arquivado', remove: 'Excluir de vez',
+        action: function () {
+          run('apiRemoveTabelaItem', token, b.dataset.deleteArch).then(function (st) {
+            toast('Excluído de vez para todo mundo.');
+            refresh(st);
+          }).catch(function () {});
+        }
+      });
+    };
   });
 }
 function renderPhotos() {
@@ -1424,6 +1726,9 @@ function renderRally() {
   $('rallySummary').textContent = (leader
     ? '1º ' + leader.nome + ' · ' + leader.pontos + ' pts · ' : '') +
     (rallyOpen ? 'toque para minimizar' : 'toque para ver o ranking');
+  $('rallySub').textContent = isPastor()
+    ? 'organize a pontuação atual do Rally'
+    : 'Campeonato das tribos. Só o Pastor lança os pontos.';
   $('rallyBody').classList.toggle('open', rallyOpen);
   $('rallyChev').classList.toggle('open', rallyOpen);
   $('rallyToggle').setAttribute('aria-expanded', rallyOpen ? 'true' : 'false');
@@ -1519,26 +1824,42 @@ function renderCategories() {
 function downloadPastorCsv() {
   function cell(v) { return '"' + String(v == null ? '' : v).replace(/"/g, '""') + '"'; }
   function line(arr) { return arr.map(cell).join(';'); }
+  function fmtDia(d) {
+    var p = String(d || '').split('-');
+    return p.length === 3 ? p[2] + '/' + p[1] + '/' + p[0] : String(d || '');
+  }
   var rows = [];
   rows.push(line(['Na Presença — Painel do Pastor']));
   rows.push([]);
   rows.push(line(['JOVENS POR TRIBO']));
-  rows.push(line(['Tribo', 'Nome', 'Categorias', 'Projetos', 'Leitura (de 7)', 'Meditação (de 7)']));
+  rows.push(line(['Nome', 'Tribo', 'Categorias', 'Projetos', 'Leitura', 'Meditação', 'Reuniões']));
   (S.relatorio || []).forEach(function (r) {
-    rows.push(line([r.tribo, r.nome, (r.categoriasNomes || []).join(', '),
-      (r.projetos || []).join(', '), r.leitura, r.meditacao]));
+    var feitas = (r.reunioesFeitas != null) ? r.reunioesFeitas
+      : (r.reunioes || []).filter(function (x) { return x.veio; }).length;
+    var total = (r.reunioesTotal != null) ? r.reunioesTotal : (r.reunioes || []).length;
+    rows.push(line([r.nome, r.tribo, (r.categoriasNomes || []).join(', '),
+      (r.projetos || []).join(', '), r.leitura + '/7', r.meditacao + '/7',
+      feitas + '/' + total]));
   });
   rows.push([]);
-  rows.push(line(['CONVIDADOS']));
-  rows.push(line(['Convidado', 'Convidado por', 'Tribo', 'Vezes', 'Dias']));
+  rows.push(line(['CONVIDADOS / CONTATOS']));
+  rows.push(line(['Nome', 'Quem trouxe', 'Dia(s)', 'Contato', 'Endereço', 'Estado atual']));
   (S.convidadosResumo || []).forEach(function (g) {
-    rows.push(line([g.nome, g.convidadoPor, g.triboNome, g.vezes, g.dias.join(', ')]));
+    rows.push(line([g.nome, g.convidadoPor, (g.dias || []).map(fmtDia).join(', '),
+      g.contato || '', g.endereco || '', g.estadoAtual || '']));
   });
   rows.push([]);
-  rows.push(line(['RALLY — RANKING']));
+  rows.push(line(['RALLY']));
   rows.push(line(['Posição', 'Tribo', 'Pontos']));
   ((S.rally && S.rally.ranking) || []).forEach(function (r) {
     rows.push(line([r.posicao, r.nome, r.pontos]));
+  });
+  rows.push([]);
+  rows.push(line(['RALLY — LANÇAMENTOS']));
+  rows.push(line(['Quando', 'Tribo', 'Pontos', 'Motivo', 'Lançado por']));
+  ((S.rally && S.rally.historico) || []).forEach(function (h) {
+    rows.push(line([fmtQuando(h.quando) || h.quando, h.triboNome || h.tribo || '',
+      h.pontos, h.motivo || '', h.quem || '']));
   });
   var blob = new Blob(['\ufeff' + rows.join('\r\n')], { type: 'text/csv;charset=utf-8' });
   var a = document.createElement('a');
@@ -1572,7 +1893,7 @@ function renderTabelaPastor() {
       '<button class="archivebtn" data-tabela-archive="' + esc(it.id) + '">' +
       (it.arquivado ? 'Restaurar' : 'Arquivar') + '</button>' +
       '</div></div>';
-  }).join('') : '<p class="detail" style="padding:10px 0">Tabela vazia. Monte pelas Pré-definições ou pelo botão ＋ marcando “Colocar na tabela do líder espiritual”.</p>';
+  }).join('') : '<p class="detail" style="padding:10px 0">Organização vazia. Monte pelas Pré-definições ou pelo botão ＋ marcando “Colocar na Organização das Ovelhas (para todos)”.</p>';
   document.querySelectorAll('[data-tabela-archive]').forEach(function (b) {
     b.addEventListener('pointerdown', function (e) { e.stopPropagation(); });
     b.onclick = function () {
@@ -1585,6 +1906,43 @@ function renderTabelaPastor() {
   });
 }
 
+function renderHistorico() {
+  var hist = S.historico || [];
+  function entrada(h) {
+    return '<div class="logrow"><b>' + esc(h.quem) + '</b> ' + esc(h.acao) +
+      '<br><span class="when">' + esc(fmtQuando(h.quando)) + '</span></div>';
+  }
+  function grupo(titulo, itens) {
+    return itens.length
+      ? '<details class="histgroup"><summary>' + esc(titulo) + ' · ' + itens.length +
+        '</summary>' + itens.map(entrada).join('') + '</details>'
+      : '';
+  }
+  function porChave(chave) {
+    var mapa = {}, ordem = [];
+    hist.forEach(function (h) {
+      var k = h[chave];
+      if (!k) return;
+      if (!mapa[k]) { mapa[k] = []; ordem.push(k); }
+      mapa[k].push(h);
+    });
+    return ordem.map(function (k) { return grupo(k, mapa[k]); }).join('');
+  }
+  var doPastor = hist.filter(function (h) {
+    return h.papel && /pastor/i.test(String(h.papel));
+  });
+  var geral = hist.filter(function (h) {
+    return !h.tribo && !h.projeto && !(h.papel && /pastor/i.test(String(h.papel)));
+  });
+  var porTribo = porChave('tribo'), porProjeto = porChave('projeto');
+  $('logBox').innerHTML = hist.length
+    ? grupo('Pastor', doPastor) +
+      (porTribo ? '<details class="histgroup"><summary>Por tribo</summary>' + porTribo + '</details>' : '') +
+      (porProjeto ? '<details class="histgroup"><summary>Por projeto</summary>' + porProjeto + '</details>' : '') +
+      grupo('Geral', geral)
+    : '<p class="detail">Nenhum registro no histórico ainda.</p>';
+}
+
 function renderPastor() {
   $('pastorPanel').classList.toggle('hidden', !isPastor());
   if (!isPastor()) return;
@@ -1592,27 +1950,43 @@ function renderPastor() {
   $('pastorBody').classList.toggle('open', pastorOpen);
   $('pastorChev').classList.toggle('open', pastorOpen);
   $('pastorToggle').setAttribute('aria-expanded', pastorOpen ? 'true' : 'false');
-  $('pastorSummary').textContent = 'tabela do líder, convites, categorias e relatório · ' +
+  $('pastorSummary').textContent = 'Organização das Ovelhas, convites, categorias e relatório · ' +
     (pastorOpen ? 'toque para minimizar' : 'toque para ver');
-  $('inviteBox').innerHTML = (S.convites || []).length
-    ? S.convites.map(function (c) {
-        var base = (location.origin && location.origin !== 'null')
-          ? location.origin + location.pathname
-          : location.href.split(/[?#]/)[0];
-        var link = base + '?tribo=' + encodeURIComponent(c.triboId) +
-                   '&convite=' + encodeURIComponent(c.codigo);
-        var msg = encodeURIComponent('Olá! Baixe o Na Presença e entre na ' + c.triboNome +
-          ' por este link: ' + link);
-        return '<div style="margin-top:14px"><b>' + esc(c.triboNome) + '</b>' +
-          '<div class="linkbox"><code>' + esc(link) + '</code>' +
-          '<button class="copy" data-copy="' + esc(link) + '">Copiar</button></div>' +
-          '<a class="whats" target="_blank" rel="noopener" href="https://wa.me/?text=' + msg + '">Enviar no WhatsApp</a>' +
-          '<button class="secondary" data-regen="' + esc(c.triboId) + '">Gerar um link novo</button>' +
-          '<button class="secondary" data-rename="' + esc(c.triboId) + '" data-name="' + esc(c.triboNome) + '">Renomear tribo</button>' +
-          '<div class="note">Se o link vazar, gere um novo: o antigo para de funcionar.</div></div>';
-      }).join('')
-    : '<div class="locked">Crie a primeira tribo ali em cima, na seção Tribo. ' +
+  // Enviar link: um botão só abre a escolha da tribo; mostra só o link dela.
+  $('inviteBody').classList.toggle('open', inviteOpen);
+  $('inviteToggle').setAttribute('aria-expanded', inviteOpen ? 'true' : 'false');
+  var convites = S.convites || [];
+  if (!convites.some(function (c) { return c.triboId === selectedInviteTribeId; })) {
+    selectedInviteTribeId = convites.length ? convites[0].triboId : '';
+  }
+  $('inviteTribeSelect').innerHTML = convites.map(function (c) {
+    return '<option value="' + esc(c.triboId) + '"' +
+      (c.triboId === selectedInviteTribeId ? ' selected' : '') + '>' +
+      esc(c.triboNome) + '</option>';
+  }).join('');
+  $('inviteTribeSelect').onchange = function () {
+    selectedInviteTribeId = this.value; renderPastor();
+  };
+  var convite = convites.find(function (c) { return c.triboId === selectedInviteTribeId; });
+  if (convite) {
+    var base = (location.origin && location.origin !== 'null')
+      ? location.origin + location.pathname
+      : location.href.split(/[?#]/)[0];
+    var link = base + '?tribo=' + encodeURIComponent(convite.triboId) +
+               '&convite=' + encodeURIComponent(convite.codigo);
+    var msg = encodeURIComponent('Olá! Baixe o Na Presença e entre na ' + convite.triboNome +
+      ' por este link: ' + link);
+    $('inviteDetail').innerHTML = '<div style="margin-top:6px"><b>' + esc(convite.triboNome) + '</b>' +
+      '<div class="linkbox"><code>' + esc(link) + '</code>' +
+      '<button class="copy" data-copy="' + esc(link) + '">Copiar</button></div>' +
+      '<a class="whats" target="_blank" rel="noopener" href="https://wa.me/?text=' + msg + '">Enviar no WhatsApp</a>' +
+      '<button class="secondary" data-regen="' + esc(convite.triboId) + '">Gerar um link novo</button>' +
+      '<button class="secondary" data-rename="' + esc(convite.triboId) + '" data-name="' + esc(convite.triboNome) + '">Renomear tribo</button>' +
+      '<div class="note">Se o link vazar, gere um novo: o antigo para de funcionar.</div></div>';
+  } else {
+    $('inviteDetail').innerHTML = '<div class="locked">Crie a primeira tribo ali em cima, na seção Tribo. ' +
       'O link de convite dela aparece aqui para mandar no WhatsApp.</div>';
+  }
 
   document.querySelectorAll('[data-copy]').forEach(function (b) {
     b.onclick = function () {
@@ -1652,33 +2026,55 @@ function renderPastor() {
 
   renderCategories();
   $('downloadCsvBtn').onclick = downloadPastorCsv;
+  function subToggle(bodyId, chevId, toggleId, summaryId, aberto, resumo) {
+    $(bodyId).classList.toggle('open', aberto);
+    $(chevId).classList.toggle('open', aberto);
+    $(toggleId).setAttribute('aria-expanded', aberto ? 'true' : 'false');
+    $(summaryId).textContent = resumo + ' · ' + (aberto ? 'toque para minimizar' : 'toque para ver');
+  }
+  var nConv = (S.convidadosResumo || []).length;
+  subToggle('guestsBody', 'guestsChev', 'guestsToggle', 'guestsSummary', guestsOpen,
+    nConv + (nConv === 1 ? ' pessoa' : ' pessoas'));
+  var nProj = (S.projetos || []).length;
+  subToggle('projectReportBody', 'projectReportChev', 'projectReportToggle',
+    'projectReportSummary', projectReportOpen, nProj + (nProj === 1 ? ' projeto' : ' projetos'));
+  var nHist = (S.historico || []).length;
+  subToggle('logBody', 'logChev', 'logToggle', 'logSummary', logOpen,
+    nHist + (nHist === 1 ? ' registro' : ' registros'));
+  var nRel = (S.relatorio || []).length;
+  subToggle('reportBody', 'reportChev', 'reportToggle', 'reportSummary', reportOpen,
+    nRel + (nRel === 1 ? ' jovem' : ' jovens'));
   $('guestReportBox').innerHTML = (S.convidadosResumo || []).length
     ? S.convidadosResumo.map(function (g) {
-        var dias = g.dias.map(function (d) {
-          var p = d.split('-'); return p.length === 3 ? p[2] + '/' + p[1] : d;
+        var dias = (g.dias || []).map(function (d) {
+          var p = String(d).split('-'); return p.length === 3 ? p[2] + '/' + p[1] : d;
         }).join(', ');
+        var linhas = [];
+        if (g.convidadoPor) linhas.push('Quem trouxe: ' + esc(g.convidadoPor) +
+          (g.triboNome ? ' · ' + esc(g.triboNome) : ''));
+        if (dias) linhas.push('Veio ' + (g.vezes || (g.dias || []).length) +
+          ((g.vezes || 0) === 1 ? ' vez' : ' vezes') + ': ' + esc(dias));
+        if (g.contato) linhas.push('Contato: ' + esc(g.contato));
+        if (g.endereco) linhas.push('Endereço: ' + esc(g.endereco));
+        if (g.estadoAtual) linhas.push('Estado atual: ' + esc(g.estadoAtual));
         return '<div class="person"><b>' + esc(g.nome) + '</b>' +
-          '<div class="detail">Convidado(a) de ' + esc(g.convidadoPor) +
-          (g.triboNome ? ' · ' + esc(g.triboNome) : '') + '<br>Veio ' + g.vezes +
-          (g.vezes === 1 ? ' vez' : ' vezes') + ': ' + esc(dias) + '</div></div>';
+          '<div class="detail">' + linhas.join('<br>') + '</div></div>';
       }).join('')
-    : '<p class="detail">Nenhum convidado registrado ainda.</p>';
+    : '<p class="detail">Nenhum convidado ou contato registrado ainda.</p>';
   $('projectReportBox').innerHTML = (S.projetos || []).length
     ? S.projetos.map(function (pr) {
         var nomes = pr.membros.map(function (m) {
           return esc(m.nome) + (m.lider ? ' (líder)' : '') + ' — ' + esc(m.triboNome);
         }).join('<br>');
-        return '<div class="person"><b>Projeto ' + esc(pr.nome) + '</b>' +
+        var of = projetoOficial(pr.nome);
+        return '<div class="person"' + (of ? ' style="border-color:' + of.cor + '"' : '') + '>' +
+          '<b' + (of ? ' style="color:' + of.clara + '"' : '') + '>Projeto ' + esc(pr.nome) + '</b>' +
+          (of ? '<div class="detail" style="color:' + of.clara + '">' + esc(of.slogan) + '</div>' : '') +
           '<div class="detail">' + (nomes || 'Ninguém ainda.') + '</div></div>';
       }).join('')
     : '<p class="detail">Nenhum projeto ainda. Crie na seção Projetos (ex.: Mídia).</p>';
 
-  $('logBox').innerHTML = (S.historico || []).length
-    ? S.historico.map(function (h) {
-        return '<div class="logrow"><b>' + esc(h.quem) + '</b> ' + esc(h.acao) +
-          '<br><span class="when">' + esc(fmtQuando(h.quando)) + '</span></div>';
-      }).join('')
-    : '<p class="detail">Ninguém mexeu na tabela ainda.</p>';
+  renderHistorico();
 
   $('reportBox').innerHTML = (S.relatorio || []).length
     ? S.relatorio.map(function (r) {
@@ -1690,10 +2086,14 @@ function renderPastor() {
         return '<div class="person"><b>' + esc(r.nome) + '</b>' +
           '<div class="detail">' + esc(r.tribo) +
           ((r.projetos && r.projetos.length) ? ' · Projeto ' + esc(r.projetos.join(', ')) : '') +
-          (r.autorizado ? ' · autorizado(a) a editar a tabela' : '') +
+          (r.autorizado ? ' · <span style="color:#ff5252;font-weight:900">cabeça de tribo</span>' : '') +
           ((r.categoriasNomes && r.categoriasNomes.length)
             ? '<br>' + esc(r.categoriasNomes.join(' · ')) : '') + '<br>' +
-          reunioes + '<br>Leitura da Bíblia: ' + r.leitura + ' de 7 dias · ' +
+          reunioes + '<br>Reuniões: ' +
+          ((r.reunioesFeitas != null) ? r.reunioesFeitas
+            : (r.reunioes || []).filter(function (x) { return x.veio; }).length) +
+          ' de ' + ((r.reunioesTotal != null) ? r.reunioesTotal : (r.reunioes || []).length) +
+          ' · Leitura da Bíblia: ' + r.leitura + ' de 7 dias · ' +
           'Meditação: ' + r.meditacao + ' de 7 dias' +
           (r.outros ? ' · Outras marcações: ' + r.outros : '') + '</div></div>';
       }).join('')
@@ -1709,6 +2109,41 @@ $('photoToggle').onclick = function () { photoOpen = !photoOpen; renderPhotos();
 $('pastorToggle').onclick = function () { pastorOpen = !pastorOpen; renderPastor(); };
 $('tabelaPastorToggle').onclick = function () { tabelaPastorOpen = !tabelaPastorOpen; renderTabelaPastor(); };
 $('categoriesToggle').onclick = function () { categoriesOpen = !categoriesOpen; renderCategories(); };
+$('contactToggle').onclick = function () { contactOpen = !contactOpen; renderContact(); };
+$('inviteToggle').onclick = function () { inviteOpen = !inviteOpen; renderPastor(); };
+$('guestsToggle').onclick = function () { guestsOpen = !guestsOpen; renderPastor(); };
+$('projectReportToggle').onclick = function () { projectReportOpen = !projectReportOpen; renderPastor(); };
+$('logToggle').onclick = function () { logOpen = !logOpen; renderPastor(); };
+$('reportToggle').onclick = function () { reportOpen = !reportOpen; renderPastor(); };
+document.querySelectorAll('[data-help]').forEach(function (b) {
+  b.addEventListener('click', function (e) {
+    e.preventDefault(); e.stopPropagation();
+    openHelp(b.dataset.help);
+  });
+});
+$('helpClose').onclick = function () { $('helpOverlay').classList.remove('open'); };
+$('helpOverlay').addEventListener('click', function (e) {
+  if (e.target === this) this.classList.remove('open');
+});
+
+/* Adicionar contato (evangelização, jovem) */
+$('contactSave').onclick = function () {
+  var nome = $('contactName').value.trim();
+  if (!nome) { toast('Coloque o nome do contato.'); $('contactName').focus(); return; }
+  run('apiAddContact', token, {
+    nome: nome,
+    contato: $('contactInfo').value.trim(),
+    endereco: $('contactAddress').value.trim(),
+    estadoAtual: $('contactState').value.trim()
+  }).then(function (st) {
+    $('contactName').value = '';
+    $('contactInfo').value = '';
+    $('contactAddress').value = '';
+    $('contactState').value = '';
+    toast(nome + ' salvo(a) nos contatos. O Pastor já vê em Convidados / Contatos.');
+    if (st && st.me) refresh(st);
+  }).catch(function () {});
+};
 function buildAddCats() {
   if ($('addCats').children.length) return;
   $('addCats').innerHTML = CATEGORIAS.map(function (c) {
@@ -1716,14 +2151,29 @@ function buildAddCats() {
       esc(c.nome) + '</label>';
   }).join('');
 }
+function syncCabecaWarn() {
+  var optTodos = $('addVisibility').querySelector('option[value="todos"]');
+  var cabeca = !isPastor() && canEdit();
+  if (optTodos) {
+    optTodos.textContent = cabeca
+      ? 'Só a minha tribo (missão do cabeça)'
+      : 'Todos (todo mundo vê)';
+  }
+  var vis = $('addVisibility').value;
+  $('addCabecaWarn').classList.toggle('hidden',
+    !(cabeca && (vis === 'todos' || vis === 'tribo')));
+}
 function syncVisibilityGroups() {
   buildAddCats();
+  syncCabecaWarn();
   var vis = $('addVisibility').value;
   $('addCatsRow').classList.toggle('hidden', vis === 'pessoal');
   var row = $('addGroupRow'), sel = $('addGroup');
   if (vis === 'tribo') {
     $('addGroupLabel').textContent = 'Qual tribo pode ver?';
-    sel.innerHTML = (S.tribos || []).map(function (t) {
+    var tribosVis = isPastor() ? (S.tribos || [])
+      : (S.tribos || []).filter(function (t) { return t.id === S.me.triboId; });
+    sel.innerHTML = tribosVis.map(function (t) {
       return '<option value="' + esc(t.id) + '"' +
         (t.id === S.me.triboId ? ' selected' : '') + '>' + esc(t.nome) + '</option>';
     }).join('');
@@ -1768,11 +2218,11 @@ document.querySelectorAll('[data-preset]').forEach(function (b) {
     var p = b.dataset.preset;
     if (p === 'leader') {
       if (!canEdit()) {
-        toast('A tabela do líder só pode ser montada pelo Pastor ou por quem ele nomeou.');
+        toast('A Organização das Ovelhas só pode ser montada pelo Pastor ou por quem ele nomeou.');
         return;
       }
       run('apiApplyLeaderPreset', token).then(function (st) {
-        toast('Tabela do líder espiritual montada para a semana.');
+        toast('Organização das Ovelhas montada para a semana.');
         refresh(st);
       }).catch(function () {});
       return;
@@ -1810,7 +2260,7 @@ $('addSave').onclick = function () {
   var dias = repeat === 'daily' ? [0, 1, 2, 3, 4, 5, 6]
     : repeat === 'three' ? [selectedDay, (selectedDay + 2) % 7, (selectedDay + 4) % 7]
     : [selectedDay];
-  var toTabela = canEdit() && $('addToTabela').checked;
+  var toTabela = isPastor() && $('addToTabela').checked;
   var vis = $('addVisibility').value;
   var call = toTabela
     ? run('apiAddTabelaItem', token, { titulo: titulo, tipo: addKind, dias: dias, horario: $('addTime').value })
@@ -1829,7 +2279,10 @@ $('addSave').onclick = function () {
     syncVisibilityGroups();
     $('addSheet').classList.remove('open');
     $('addForm').classList.add('hidden');
-    toast(toTabela ? titulo + ' entrou na tabela do líder.' : titulo + ' entrou no seu calendário.');
+    toast(toTabela ? titulo + ' entrou na Organização das Ovelhas (para todos).'
+      : (!isPastor() && canEdit() && (vis === 'todos' || vis === 'tribo'))
+        ? titulo + ' entrou como missão só da sua tribo.'
+        : titulo + ' entrou no seu calendário.');
     refresh(st);
   }).catch(function () {});
 };
